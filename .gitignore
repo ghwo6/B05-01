@@ -1,0 +1,15 @@
+# Assignment PDF
+pdf/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Testing & Virtualenv
+.pytest_cache/
+.venv/
+venv/
+
+# macOS
+.DS_Store
