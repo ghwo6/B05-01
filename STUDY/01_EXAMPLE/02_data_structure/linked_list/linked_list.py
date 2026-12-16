@@ -2,7 +2,7 @@ from node import Node
 
 # 삽입 :        append / insert             (1 , 1)
 # 삭제 :        delete / remove             (0 , 0)
-# 탐색 및 출력 :  find  /  display          (0,0)
+# 탐색 및 출력 :  find  /  display          (1,1)
 
 class linkedList:
     def __init__(self):
@@ -25,7 +25,11 @@ class linkedList:
 
     def insert(self,index,data):
         ind = 0
+        if index < 0:
+            return
 
+        # 음수 인덱스 제외함
+        
         # head == None일떄 insert
         if self.head ==None:
             # 0 = head에 추가할때
@@ -59,6 +63,10 @@ class linkedList:
                     prev_node.next = insert_node
                     insert_node.next = current_node
 
+                # (AI) 맨 끝 바로 다음 칸에 넣고자 할때 -> 로직을 추가해 elif로 변경함
+                elif index == ind + 1:
+                    current_node.next = insert_node
+
                 # insert할 index에 도달하지 못했을때
                 else:
                     pass
@@ -73,7 +81,7 @@ class linkedList:
             while cur.next !=None:
                 cur = cur.next
                 cur_length+=1
-            return cur_length
+            return cur_length + 1
         
     def print_linkedList(self):
         print("print_linkedList를 시작합니다.")
@@ -93,6 +101,38 @@ class linkedList:
             print(f"{cur.data} -- {cur_index}")
 
         print("print_linkedList를 종료합니다.")
+    def find(self,data):
+        if self.head == None:
+            return False
+        else:
+            cur = self.head
+            while cur.next != None and cur.data != data:
+                cur = cur.next
+            if cur.data == data:
+                return True
+            
+            # return 은 제외 되었으니   # self.head ==None or (self.head != None and cur.data == data)
+            return False
+    def remove(self,data):
+        if self.head == None:
+            return
+        if self.head.data == data:
+            # AI 도움으로 해결
+            # del self.head
+            # return도 뺴먹음
+            self.head.data = None
+            self.head= self.head.next
+            return
+        prev_node : Node | None
+        cur = self.head
+        while cur.next != None and cur.data != data:
+            prev_node = cur
+            cur = cur.next
+
+        if cur.data == data:
+            prev_node.next = cur.next
+            del(cur)
+        
 
 if __name__ == "__main__":
     
@@ -106,3 +146,4 @@ if __name__ == "__main__":
     ll.insert(1,"insert_1")
     ll.insert(2,"insert_2")
     ll.print_linkedList()
+    print(ll.find_length())
