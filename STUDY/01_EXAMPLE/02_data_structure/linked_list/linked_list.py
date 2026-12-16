@@ -1,6 +1,6 @@
 from node import Node
 
-# 삽입 :        append / insert             (1 , 0)
+# 삽입 :        append / insert             (1 , 1)
 # 삭제 :        delete / remove             (0 , 0)
 # 탐색 및 출력 :  find  /  display          (0,0)
 
@@ -18,7 +18,6 @@ class linkedList:
 
                 # while cur != None & cur.next != None 으로 할까 햇지만
                 # 이미 head가 None일경우에는 제거를 했으니 cur.next == None을 해도 되지 않을까?
-
             while cur.next != None:
                 cur = cur.next
             cur.next = Node(data)
@@ -50,7 +49,7 @@ class linkedList:
 
             # 넣을 인덱스가 있을때 while
             else:
-                while index >= ind and current_node.next != None:
+                while index > ind and current_node.next != None:
                     prev_node = current_node
                     current_node = current_node.next
                     ind +=1
