@@ -37,3 +37,5 @@ if __name__ =="__main__":
 
     for i in range(0,11):
         bt.append(i)
+
+# 참고하면서 하자
