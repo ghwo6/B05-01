@@ -91,3 +91,98 @@ class DoubleLinkedList:
         # 해당 인덱스만큼의 길이에 도달하지 못할때
         else:
             pass
+    def delete(self,data):
+        if self.head == None:
+            print("더블링크드 리스트안에 데이터가 하나도 없습니다.")
+            return False
+        
+        # 로직을 바꾸기전
+        #     # 데이터가 하나 있을때
+        # if self.head == self.tail:
+
+        #     # head의 데이터가 지워야할 데이터일때
+        #     if self.head.data == data:
+        #         self.head = None
+        #         self.tail = None
+        #         return
+            
+        cur = self.head
+
+        # 데이터가 1개 일때
+        if cur.next is None:
+            if cur.data == data:
+                self.head = None
+                self.tail = None
+                # 찾으면 True 하고 연결리스트상에서 없앤다.
+                return True
+            # 없으면 False
+            return False
+
+        while cur.next is not None and cur.data != data:
+            cur = cur.next
+
+        # 순회 이후 찾았을떄
+        if cur.data == data:
+
+            # 만약에 head를 지울떄
+            if cur == self.head:
+                self.head = cur.next
+                cur.next.prev = None
+                return True
+
+            # 만약에 tail을 지울때
+            if cur == self.tail:
+                self.tail = cur.prev
+                cur.prev.next =None
+                return True
+
+            cur.prev.next = cur.next
+            cur.next.prev = cur.prev
+            return True
+
+        return False
+
+        
+    def search(self,data):
+        if self.head is None:
+            return
+        cur = self.head
+
+        while cur.data != data and cur.next is not None:
+            cur= cur.next
+
+        if cur.data == data:
+            return cur.data
+        else:
+            return
+    def pop_front(self):
+        if self.head is None:
+            # 에러를 잘 몰라서 indexError를 띄우도록 함
+            raise IndexError
+
+        popped_node = self.head
+        if popped_node.next is None:
+            self.head = None
+            self.tail = None
+            return popped_node
+
+        self.head = popped_node.next
+        return popped_node
+    
+    def pop_tail(self):
+        if self.head is None:
+            raise IndexError
+        
+        popped_node = self.tail
+        if self.head == self.tail:
+            self.tail = None
+            self.head = None 
+            return popped_node
+
+        self.tail = popped_node.prev
+        popped_node.prev.next = None
+        
+    def read(self):
+        if not self.head:
+            return None
+        return self.head
