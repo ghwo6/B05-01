@@ -3,9 +3,9 @@
 class TreeNode:
     def __init__(self,data):
         self.data = data
-        self.left = None
-        self.right = None
-        self.parent = None
+        self.left : TreeNode | None = None
+        self.right : TreeNode | None = None
+        self.parent : TreeNode | None= None
 
 class BinaryTree:
     def __init__(self):
@@ -46,7 +46,7 @@ class BinaryTree:
 
         push_node.parent = cur
         self.size +=1
-        heapify_up(push_node)
+        self._heapify_up(push_node)
         return True
 
     def delete(self,data):
@@ -58,7 +58,67 @@ class BinaryTree:
             return False
         else:
             return True
-        
+
+    # changed by box_change
+    def _heapify_up(self,node:TreeNode):
+
+        cur = node
+        parent_node :TreeNode= None
+        grand_parent_node:TreeNode = None
+
+        while cur.parent and cur.data < cur.parent.data:
+
+            parent_node = cur.parent
+
+            if parent_node.parent == None:
+                grand_parent_node = None
+            else:
+                grand_parent_node = cur.parent.parent
+
+            # if parent가 self._root이면 grand_parent_node = None으로 해둠
+            # parent_node, grand_parent_node 구함
+
+
+            # 만약에 grandparent의 왼쪽이면 왼쪽에 오른쪽이면 오른쪽에 붙임
+            if grand_parent_node:
+                if grand_parent_node.left == parent_node:
+                    grand_parent_node.left = cur
+                else:
+                    grand_parent_node.right = cur
+            else:
+                self._root = cur
+
+            # 바꿀얘들 선언함
+            cur.parent = grand_parent_node
+            parent_node.parent = cur
+
+            # 왼쪽에 붙어있다면
+            if parent_node.left == cur:
+                cur.left, parent_node.left = parent_node,cur.left
+                cur.right,parent_node.right = parent_node.right,cur.right
+                if cur.right:
+                    cur.right.parent = cur
+            # 오른쪽에 붙어있다면
+            else:
+                cur.right,parent_node.right = parent_node,cur.right
+                cur.left,parent_node.left = parent_node.left,cur.left
+                if cur.left:
+                    cur.left.parent = cur
+
+
+            if parent_node.right:
+                parent_node.right.parent = parent_node
+            if parent_node.left:
+                parent_node.left.parent = parent_node
+
+
+            # 굳이 옮겼는데 또 할 필요없음 옮긴 자리 그대로 탐색 가능
+            # # 계속 순회를 위해 계속 나아감
+            # cur = cur.parent
+    def peek(self):
+        return self._root.data
+    def pop(self):
+        pass
 
 # change by_node.data
 # def heapify_up(node:TreeNode):
@@ -69,13 +129,6 @@ class BinaryTree:
 #         cur.data , cur.parent.data = cur.parent.data , cur.data
 #         cur = cur.parent
     
-# changed by box_change
-def heapify_up(node:TreeNode):
-
-    cur = node
-    while cur.parent and cur.data < cur.parent.data:
-
-        pass
     
 
 

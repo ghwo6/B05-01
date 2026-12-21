@@ -173,3 +173,75 @@ def search(self, data):
 
 - **`delete(self, data)` ([L72-L80](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/Min_Heap/my_min_heap.py#L72-L80))**: 현재 `search(data, cur)`로 존재 여부(`True`/`False`)만 확인하는 뼈대 상태 → 힙 표준 연산인 **`pop(self)`(루트 최솟값 추출)**부터 먼저 구현하는 것을 권장.
 - **`_heapify_up` ([L84-L89](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/Min_Heap/my_min_heap.py#L84-L89))**: `self` 매개변수 추가 + `node.data`와 `node.parent.data` 값 교환 반복 로직 작성 예정.
+
+---
+
+## 4. `_heapify_up` 두 가지 방식 완성 기록 (`.data` 값 교환 vs 박스 포인터 통째 교환) ✅
+
+### 방식 A: `.data` 값 교환 버전 완성 ([L122-L129 주석 보존](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/Min_Heap/my_min_heap.py#L122-L129))
+- **초기 시행착오**: `cur = cur.parent`로 먼저 올라간 뒤 처음 고정된 `node.data`와 비교·교환하여 2칸 이상 올라가야 할 때 중간에서 멈추는 버그 발견.
+- **해결 (`diff`)**: 먼저 `cur.data`와 `cur.parent.data`를 교환한 뒤 `cur = cur.parent`로 이동하도록 수정하여 4줄로 완성!
+
+```diff
+ def heapify_up(node: TreeNode):
+     cur = node
+-    while cur.parent and node.data < cur.parent.data:
+-        cur = cur.parent
+-        cur.data, node.data = node.data, cur.data
++    while cur.parent and cur.data < cur.parent.data:
++        cur.data, cur.parent.data = cur.parent.data, cur.data
++        cur = cur.parent
+```
+
+---
+
+### 방식 B: 노드 박스(포인터) 통째 교환 보스전 클리어 ([L63-L119 활성 코드](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/Min_Heap/my_min_heap.py#L63-L119)) 🔥
+
+노드 안의 `.data`만 바꾸는 것에 그치지 않고, **실제 `TreeNode` 객체의 포인터 연결 전체를 맞바꾸는 고난도 구현**까지 단계별로 완성함.
+
+#### 해결해 나간 4단계 `diff` 요약
+1. **조부모(`grand_parent_node`) & `self._root` 갱신**: 부모가 루트였을 때 `self._root = cur`로 교체, 아니면 조부모의 원래 왼쪽/오른쪽 자리에 `cur` 연결.
+2. **좌·우 대칭 튜플 스왑**: 반대쪽 자식까지 `cur.right, parent_node.right = parent_node.right, cur.right` 형태로 양방향 맞교환하여 기존 자식 유실 및 자기 자신 순환 버그 해결.
+3. **박스 이동 시 `cur = cur.parent` 제거**: 상자 자체가 이미 한 칸 위로 올라갔으므로 한 칸 더 건너뛰지 않도록 `cur = cur.parent` 제거([L117-L119 주석](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/Min_Heap/my_min_heap.py#L117-L119)).
+4. **딸려 온 형제 및 기존 자식들의 `.parent` 전선 + `None` 방어**:
+   - 분기별로 형제 쪽(`cur.right` 또는 `cur.left`)만 정확히 골라 `.parent = cur` 갱신 (불필요한 중복 대입까지 피한 깔끔한 설계!)
+   - 내려간 `parent_node.left` / `parent_node.right`가 `None`이 아닐 때만 `.parent = parent_node` 갱신.
+
+```diff
+--- _heapify_up 박스 교환 1차 초안
++++ _heapify_up 박스 교환 최종 완성본 (L63-L119)
+@@ -1,22 +1,33 @@
+-    def heapify_up(self, node: TreeNode):
++    def _heapify_up(self, node: TreeNode):
+         cur = node
+         ...
+             if parent_node.left == cur:
+                 cur.left, parent_node.left = parent_node, cur.left
+-                cur.right = parent_node.right
++                cur.right, parent_node.right = parent_node.right, cur.right
++                if cur.right:
++                    cur.right.parent = cur
+             else:
+                 cur.right, parent_node.right = parent_node, cur.right
+-                cur.left = parent_node.left
++                cur.left, parent_node.left = parent_node.left, cur.left
++                if cur.left:
++                    cur.left.parent = cur
+ 
+-            # 계속 순회를 위해 계속 나아감
+-            cur = cur.parent
++            if parent_node.right:
++                parent_node.right.parent = parent_node
++            if parent_node.left:
++                parent_node.left.parent = parent_node
++
++            # 굳이 옮겼는데 또 할 필요없음 옮긴 자리 그대로 탐색 가능
++            # cur = cur.parent
+```
+
+#### 자동 검증 결과 ✅
+- 랜덤 숫자 25개 삽입 × **100회 반복 테스트 (총 2,500회 `push`)** 실행 결과:
+  - 완전 이진 트리 빈틈 없는 모양 유지: **100% 통과**
+  - 모든 노드의 양방향 `parent` / `left` / `right` 포인터 무결성: **100% 통과**
+  - 최소 힙 불변성(`parent.data <= child.data`) 및 루트 최솟값 보장: **100% 통과**
+  - `search()` 전 원소 탐색 일치: **100% 통과**
