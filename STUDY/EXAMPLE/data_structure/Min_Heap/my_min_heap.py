@@ -21,18 +21,7 @@ class BinaryTree:
         
         cur : TreeNode = self._root
 
-        search_idx_list = []
-        find_idx = self.size
-
-        # (10) -> 4, 1
-        while find_idx not in [1,2]:
-            find_idx = (find_idx-1)//2
-            search_idx_list.append(find_idx)
-
-        # 이제 부모를 순서대로 조회가 가능하다. root인 0은 제외한다.
-        # 사실 cur = self._root 한 시점에서 0에 위치했다.
-
-        for i in search_idx_list[::-1]:
+        for i in find_route(self.size):
             if i % 2==1:
                 cur = cur.left
             else:
@@ -115,11 +104,64 @@ class BinaryTree:
             # 굳이 옮겼는데 또 할 필요없음 옮긴 자리 그대로 탐색 가능
             # # 계속 순회를 위해 계속 나아감
             # cur = cur.parent
+       
+    def _heapify_down(self,node:TreeNode):
+        
+        pass
     def peek(self):
+        if self._root is None:
+            return None
         return self._root.data
     def pop(self):
-        pass
+        if self.size ==0:
+            raise IndexError()
+        popped_node = self._root
 
+        if self.size ==1:
+            self._root = None
+            self.size =0
+
+            return popped_node.data
+
+        idx = self.size - 1
+        cur = popped_node
+
+        # 부모까지 감
+        for i in find_route(idx):
+            if i % 2 ==1:
+                cur = cur.left
+            else:
+                cur = cur.right
+
+        # 후계자 노드까지 감
+        if idx %2 ==1:
+            successor_node = cur.left
+            successor_node.parent.left =None
+        else:
+            successor_node = cur.right
+            successor_node.parent.right =None
+
+
+        self._root = successor_node
+
+        # 상속자의 내용 변경
+        successor_node.right = popped_node.right
+        successor_node.left = popped_node.left
+        successor_node.parent = None
+
+        # _root의 자식의 parent 변경
+        if popped_node.left:
+            popped_node.left.parent = successor_node
+        if popped_node.right:
+            popped_node.right.parent = successor_node
+
+
+        popped_node.right = None
+        popped_node.left = None
+        self.size -=1
+        self._heapify_down(successor_node)
+        return popped_node.data
+ 
 # change by_node.data
 # def heapify_up(node:TreeNode):
 
@@ -130,7 +172,26 @@ class BinaryTree:
 #         cur = cur.parent
     
     
+def find_route(size):
+    # AI가 이러면 for i in find_route(): 에서 오류가 발생할수 있다고함
+    # if size <0:
+    #     return 
+    # if size ==0:
+    #     return
+    if size < 0:
+        raise ValueError("size must be >= 0")
+    # 에러나도 무시하기로 함 (잘 방어 하자(?))
+    if size==0:
+        return None
+    
+    search_idx_list = []
+    find_idx = size
 
+    # (10) -> 4, 1
+    while find_idx not in [1,2]:
+        find_idx = (find_idx-1)//2
+        search_idx_list.append(find_idx)
+    return search_idx_list[::-1]
 
 
 
