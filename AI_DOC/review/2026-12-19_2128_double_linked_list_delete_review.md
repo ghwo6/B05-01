@@ -1,7 +1,7 @@
 # `double_linked_list.py` — `delete()` 구현 채팅별 변경(`diff`) & 리뷰 기록
 
 - **작성 일시**: 2026-12-19 21:28
-- **대상 파일**: [double_linked_list.py](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/01_EXAMPLE/02_data_structure/linked_list/double_linked_list.py)
+- **대상 파일**: [double_linked_list.py](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/linked_list/my_double_linked_list.py)
 - **정리 기준**: `delete(self, data)` 구현 과정에서 주고받은 채팅 회차(1차~5차)별 변경 사항을 `diff` + 피드백으로 분리 기록
 
 ---
@@ -148,8 +148,8 @@
 ```
 
 ### 최종 코드 라인 참조
-- 빈 리스트 & 노드 1개 차단 (Guard Clause): [double_linked_list.py#L94-L119](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/01_EXAMPLE/02_data_structure/linked_list/double_linked_list.py#L94-L119)
-- `head` / `tail` / 중간 노드 삭제 최종 완성부: [double_linked_list.py#L124-L143](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/01_EXAMPLE/02_data_structure/linked_list/double_linked_list.py#L124-L143)
+- 빈 리스트 & 노드 1개 차단 (Guard Clause): [double_linked_list.py#L94-L119](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/linked_list/my_double_linked_list.py#L94-L119)
+- `head` / `tail` / 중간 노드 삭제 최종 완성부: [double_linked_list.py#L124-L143](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/linked_list/my_double_linked_list.py#L124-L143)
 
 ### 최종 피드백
 - **핵심 성장 포인트 🎉**:

@@ -1,6 +1,6 @@
 # `linked_list.py` 구현 & 피드백 기록 로그
 
-- **대상 파일**: [linked_list.py](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/01_EXAMPLE/02_data_structure/linked_list/linked_list.py)
+- **대상 파일**: [linked_list.py](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/linked_list/my_linked_list.py)
 - **기록 방식**: 잦은 Git 커밋 없이, 회차별 핵심 변경 사항을 **`diff` 블록 + 라인 참조 링크 + 피드백** 형태로 누적 기록
 
 ---
@@ -23,8 +23,8 @@
 
 ### 변경 내용 (`diff` — 커밋 없이 핵심 변경점만 기록)
 ```diff
---- a/STUDY/01_EXAMPLE/02_data_structure/linked_list/linked_list.py (1회차)
-+++ b/STUDY/01_EXAMPLE/02_data_structure/linked_list/linked_list.py (2회차)
+--- a/STUDY/EXAMPLE/data_structure/linked_list/my_linked_list.py (1회차)
++++ b/STUDY/EXAMPLE/data_structure/linked_list/my_linked_list.py (2회차)
 @@ -26,6 +26,9 @@ class linkedList:
      def insert(self,index,data):
          ind = 0
@@ -56,16 +56,16 @@
 ```
 
 ### 현재 코드 라인 참조
-- 음수 인덱스 방어: [linked_list.py#L28-L29](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/01_EXAMPLE/02_data_structure/linked_list/linked_list.py#L28-L29)
-- 길이 계산 보정(`+ 1`): [linked_list.py#L71-L80](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/01_EXAMPLE/02_data_structure/linked_list/linked_list.py#L71-L80)
-- `find()` 구현부: [linked_list.py#L100-L111](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/01_EXAMPLE/02_data_structure/linked_list/linked_list.py#L100-L111)
+- 음수 인덱스 방어: [linked_list.py#L28-L29](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/linked_list/my_linked_list.py#L28-L29)
+- 길이 계산 보정(`+ 1`): [linked_list.py#L71-L80](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/linked_list/my_linked_list.py#L71-L80)
+- `find()` 구현부: [linked_list.py#L100-L111](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/linked_list/my_linked_list.py#L100-L111)
 
 ### 피드백
 - **잘된 점**:
   - `insert()` 음수 인덱스 방어와 `find_length()` 1개 누락 버그가 정확히 해결됨.
   - `find()`가 마지막 노드까지 빠짐없이 확인하도록 조건(`cur.next != None and cur.data != data`)이 잘 작성됨.
 - **개선할 점**:
-  - **`find()` 반환 타입 불일치**: 빈 리스트([L102](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/01_EXAMPLE/02_data_structure/linked_list/linked_list.py#L102))에서는 `None`, 못 찾았을 때([L111](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/01_EXAMPLE/02_data_structure/linked_list/linked_list.py#L111))에서는 `False`, 찾았을 때([L108](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/01_EXAMPLE/02_data_structure/linked_list/linked_list.py#L108))에서는 `True`를 반환 중.
+  - **`find()` 반환 타입 불일치**: 빈 리스트([L102](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/linked_list/my_linked_list.py#L102))에서는 `None`, 못 찾았을 때([L111](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/linked_list/my_linked_list.py#L111))에서는 `False`, 찾았을 때([L108](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/linked_list/my_linked_list.py#L108))에서는 `True`를 반환 중.
     - 존재 여부만 볼 거라면 `bool`(`True`/`False`)로 통일하거나, 노드를 활용할 거라면 `Node | None`으로 통일 권장.
   - **`delete` vs `remove` 역할 분리 제안**: `remove(data)` = 값으로 찾아 삭제, `delete(index)` = 위치(인덱스)로 삭제.
 
@@ -81,8 +81,8 @@
 
 ### 변경 내용 (`diff` — 2회차 대비)
 ```diff
---- a/STUDY/01_EXAMPLE/02_data_structure/linked_list/linked_list.py (2회차)
-+++ b/STUDY/01_EXAMPLE/02_data_structure/linked_list/linked_list.py (3회차)
+--- a/STUDY/EXAMPLE/data_structure/linked_list/my_linked_list.py (2회차)
++++ b/STUDY/EXAMPLE/data_structure/linked_list/my_linked_list.py (3회차)
 @@ -109,6 +109,10 @@ class linkedList:
              # return 은 제외 되었으니   # self.head ==None or (self.head != None and cur.data == data)
              return False
@@ -94,13 +94,13 @@
 ```
 
 ### 현재 코드 라인 참조
-- `delete()` / `remove()` 골격 추가: [linked_list.py#L112-L115](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/01_EXAMPLE/02_data_structure/linked_list/linked_list.py#L112-L115)
+- `delete()` / `remove()` 골격 추가: [linked_list.py#L112-L115](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/linked_list/my_linked_list.py#L112-L115)
 
 ### 피드백
 - **잘된 점**:
   - 삭제 메서드 2종(`delete`, `remove`)의 뼈대를 먼저 잡아둔 점이 좋습니다.
 - **구현 전 미리 체크할 점**:
-  - 현재 [L112](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/01_EXAMPLE/02_data_structure/linked_list/linked_list.py#L112)의 `delete(self, data)`도 매개변수가 `data`로 되어 있습니다. `delete`를 **위치(인덱스) 기반 삭제**로 구현할 계획이라면 `def delete(self, index):`로 바꿔두면 역할이 바로 드러납니다.
+  - 현재 [L112](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/linked_list/my_linked_list.py#L112)의 `delete(self, data)`도 매개변수가 `data`로 되어 있습니다. `delete`를 **위치(인덱스) 기반 삭제**로 구현할 계획이라면 `def delete(self, index):`로 바꿔두면 역할이 바로 드러납니다.
   - `delete` / `remove` 본문을 채울 때 꼭 챙길 **엣지 케이스 3가지**:
     1. 리스트가 비어 있을 때 (`self.head is None`)
     2. **맨 앞 노드(`head`)**를 지울 때 (`self.head = self.head.next`)
@@ -112,8 +112,8 @@
 
 ### 변경 내용 (`diff` — 3회차 대비)
 ```diff
---- a/STUDY/01_EXAMPLE/02_data_structure/linked_list/linked_list.py (3회차)
-+++ b/STUDY/01_EXAMPLE/02_data_structure/linked_list/linked_list.py (4회차)
+--- a/STUDY/EXAMPLE/data_structure/linked_list/my_linked_list.py (3회차)
++++ b/STUDY/EXAMPLE/data_structure/linked_list/my_linked_list.py (4회차)
 @@ -112,6 +112,17 @@ class linkedList:
 -    def delete(self,data):
 -        pass
@@ -134,17 +134,17 @@
 ```
 
 ### 현재 코드 라인 참조
-- `remove()` 전체 구현부: [linked_list.py#L112-L125](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/01_EXAMPLE/02_data_structure/linked_list/linked_list.py#L112-L125)
+- `remove()` 전체 구현부: [linked_list.py#L112-L125](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/linked_list/my_linked_list.py#L112-L125)
 
 ### 피드백 (꼭 고쳐야 할 버그 4가지 ⚠️)
-1. **[L115](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/01_EXAMPLE/02_data_structure/linked_list/linked_list.py#L115) `self.head == data` 비교 오류**: `self.head`는 `Node` 객체이므로 값(`data`)과 비교하면 항상 `False`가 됩니다 → **`if self.head.data == data:`**로 수정 필요.
-2. **[L116](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/01_EXAMPLE/02_data_structure/linked_list/linked_list.py#L116) `del self.head` 치명적 오류 + `return` 누락**:
+1. **[L115](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/linked_list/my_linked_list.py#L115) `self.head == data` 비교 오류**: `self.head`는 `Node` 객체이므로 값(`data`)과 비교하면 항상 `False`가 됩니다 → **`if self.head.data == data:`**로 수정 필요.
+2. **[L116](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/linked_list/my_linked_list.py#L116) `del self.head` 치명적 오류 + `return` 누락**:
    - `del self.head`는 다음 노드로 넘기는 게 아니라 객체의 `head` 속성 자체를 삭제해 버립니다(`AttributeError` 발생 + 뒤에 연결된 모든 노드 유실).
    - 반드시 **`self.head = self.head.next`** 후 **`return`**으로 함수를 종료해야 합니다.
-3. **[L118](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/01_EXAMPLE/02_data_structure/linked_list/linked_list.py#L118) `cur` 변수 미정의 (`UnboundLocalError`)**:
+3. **[L118](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/linked_list/my_linked_list.py#L118) `cur` 변수 미정의 (`UnboundLocalError`)**:
    - `cur` 변수를 선언하기 전에 `while cur.next != None`을 실행하고 있습니다.
    - 2단계에서 `head`를 이미 검사했으므로 **`prev_node = self.head`**, **`cur = self.head.next`**로 시작하고 `while cur is not None and cur.data != data:`로 돌면 깔끔합니다.
-4. **[L122-L124](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/01_EXAMPLE/02_data_structure/linked_list/linked_list.py#L122-L124) `cur`가 `None`일 때 방어**: `while cur is not None`을 쓰면 `if cur is not None: prev_node.next = cur.next`로 안전하게 마무리할 수 있습니다 (`del(cur)` 생략 가능).
+4. **[L122-L124](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/linked_list/my_linked_list.py#L122-L124) `cur`가 `None`일 때 방어**: `while cur is not None`을 쓰면 `if cur is not None: prev_node.next = cur.next`로 안전하게 마무리할 수 있습니다 (`del(cur)` 생략 가능).
 
 ### 다음 수정 체크리스트
 - [ ] `remove()` 위 4가지 버그 수정 후 `head` 삭제 / 중간 삭제 / 마지막 삭제 / 없는 값 삭제 4가지 테스트 실행
@@ -156,8 +156,8 @@
 
 ### 변경 내용 (`diff` — 4회차 대비)
 ```diff
---- a/STUDY/01_EXAMPLE/02_data_structure/linked_list/linked_list.py (4회차)
-+++ b/STUDY/01_EXAMPLE/02_data_structure/linked_list/linked_list.py (5회차)
+--- a/STUDY/EXAMPLE/data_structure/linked_list/my_linked_list.py (4회차)
++++ b/STUDY/EXAMPLE/data_structure/linked_list/my_linked_list.py (5회차)
 @@ -62,6 +62,10 @@ class linkedList:
                  if index == ind:
                      prev_node.next = insert_node
@@ -197,9 +197,9 @@
 ```
 
 ### 현재 코드 라인 참조
-- `insert()` 맨 끝 다음 칸 삽입(`insert_node` 재사용): [linked_list.py#L66-L68](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/01_EXAMPLE/02_data_structure/linked_list/linked_list.py#L66-L68)
-- `find()` 반환 타입 `bool` 통일: [linked_list.py#L104-L115](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/01_EXAMPLE/02_data_structure/linked_list/linked_list.py#L104-L115)
-- `remove()` 완성부: [linked_list.py#L116-L134](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/01_EXAMPLE/02_data_structure/linked_list/linked_list.py#L116-L134)
+- `insert()` 맨 끝 다음 칸 삽입(`insert_node` 재사용): [linked_list.py#L66-L68](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/linked_list/my_linked_list.py#L66-L68)
+- `find()` 반환 타입 `bool` 통일: [linked_list.py#L104-L115](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/linked_list/my_linked_list.py#L104-L115)
+- `remove()` 완성부: [linked_list.py#L116-L134](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/linked_list/my_linked_list.py#L116-L134)
 
 ### 피드백
 - **잘된 점 (모든 핵심 버그 해결 완료! 🎉)**:

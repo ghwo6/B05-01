@@ -1,6 +1,6 @@
 # `double_linked_list.py` 구현 & 피드백 기록 로그
 
-- **대상 파일**: [double_linked_list.py](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/01_EXAMPLE/02_data_structure/linked_list/double_linked_list.py)
+- **대상 파일**: [double_linked_list.py](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/linked_list/my_double_linked_list.py)
 - **기록 방식**: 잦은 Git 커밋 없이, 회차별 핵심 변경 사항을 **`diff` 블록 + 라인 참조 링크 + 피드백** 형태로 누적 기록
 
 ---
@@ -24,8 +24,8 @@
 
 ### 변경 내용 (`diff` — 1회차 대비)
 ```diff
---- a/STUDY/01_EXAMPLE/02_data_structure/linked_list/double_linked_list.py (1회차)
-+++ b/STUDY/01_EXAMPLE/02_data_structure/linked_list/double_linked_list.py (2회차)
+--- a/STUDY/EXAMPLE/data_structure/linked_list/my_double_linked_list.py (1회차)
++++ b/STUDY/EXAMPLE/data_structure/linked_list/my_double_linked_list.py (2회차)
 @@ -49,18 +49,36 @@ class DoubleLinkedList:
          # 자료가 1개 이상 있을떄 self.head != None
 
@@ -74,17 +74,17 @@
 ```
 
 ### 현재 코드 라인 참조
-- `append()` `O(1)` 구현부: [double_linked_list.py#L18-L30](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/01_EXAMPLE/02_data_structure/linked_list/double_linked_list.py#L18-L30)
-- `cur` 초기화 및 탐색: [double_linked_list.py#L51-L57](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/01_EXAMPLE/02_data_structure/linked_list/double_linked_list.py#L51-L57)
-- `index == 0` / 중간 삽입 분기 (`new_node.prev.next = new_node` 활용): [double_linked_list.py#L60-L75](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/01_EXAMPLE/02_data_structure/linked_list/double_linked_list.py#L60-L75)
-- 맨 끝 바로 뒤 삽입 + `self.tail` 갱신: [double_linked_list.py#L78-L81](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/01_EXAMPLE/02_data_structure/linked_list/double_linked_list.py#L78-L81)
+- `append()` `O(1)` 구현부: [double_linked_list.py#L18-L30](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/linked_list/my_double_linked_list.py#L18-L30)
+- `cur` 초기화 및 탐색: [double_linked_list.py#L51-L57](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/linked_list/my_double_linked_list.py#L51-L57)
+- `index == 0` / 중간 삽입 분기 (`new_node.prev.next = new_node` 활용): [double_linked_list.py#L60-L75](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/linked_list/my_double_linked_list.py#L60-L75)
+- 맨 끝 바로 뒤 삽입 + `self.tail` 갱신: [double_linked_list.py#L78-L81](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/linked_list/my_double_linked_list.py#L78-L81)
 
 ### 피드백
 - **잘된 점 (모든 케이스 통과 🎉)**:
   - 불필요한 `prev_node` 임시 변수를 없애고, 이중 연결 리스트의 `prev` 포인터(`new_node.prev.next = new_node`)를 메모리 참조 원리에 맞게 정확히 활용함.
   - `head` 삽입, 중간 삽입, `tail` 삽입, 빈 리스트, 음수 인덱스, 범위 초과까지 7가지 경계 조건이 모두 누락 없이 처리됨.
 - **아주 작은 스타일 팁 (선택)**:
-  - [L64](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/01_EXAMPLE/02_data_structure/linked_list/double_linked_list.py#L64)의 `cur == self.head`는 객체 주소(동일성) 비교이므로 `cur is self.head`로 쓰면 더 파이썬다운 표현이 됩니다.
+  - [L64](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/linked_list/my_double_linked_list.py#L64)의 `cur == self.head`는 객체 주소(동일성) 비교이므로 `cur is self.head`로 쓰면 더 파이썬다운 표현이 됩니다.
 
 ### 다음 단계 체크리스트
 - [ ] 앞→뒤(`head → tail`) / 뒤→앞(`tail → head`) 양방향 출력 메서드로 `prev`·`next` 대칭 연결 검증

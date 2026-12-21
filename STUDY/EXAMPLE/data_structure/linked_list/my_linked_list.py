@@ -1,4 +1,4 @@
-from node import Node
+from my_node import Node
 
 # 삽입 :        append / insert             (1 , 1)
 # 삭제 :        delete / remove             (0 , 0)
