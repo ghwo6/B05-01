@@ -41,12 +41,18 @@ class BinaryTree:
     def delete(self,data):
         if not self._root:
             return False
-        cur = self._root
-        delete_node = search(data,cur)
+        delete_node = search(data,self._root)
         if not delete_node:
             return False
-        else:
-            return True
+        successor_node = find_route(self.size-1)
+            
+            
+
+                    
+
+        self.size -=1
+
+        return True
 
     # changed by box_change
     def _heapify_up(self,node:TreeNode):
@@ -106,8 +112,103 @@ class BinaryTree:
             # cur = cur.parent
        
     def _heapify_down(self,node:TreeNode):
+        parent_node = None
+        if self._root != node:
+            parent_node = node.parent
+
+        if node.left and node.left.data < node.data:
+
+            # 양쪽 다 후보 일떄
+            if node.right and node.right.data < node.data:
+
+                # successor_node정의함 , 노드와의 관계도 정리함
+                if node.left.data < node.right.data:
+                    successor_node = node.left
+                
+                    node.left,successor_node.left = successor_node.left,node
+                    node.right,successor_node.right = successor_node.right, node.right
+                    if successor_node.right:
+                        successor_node.right.parent = successor_node
+                    
+                else:
+                    successor_node = node.right
+                    node.right,successor_node.right = successor_node.right,node
+                    node.left,successor_node.left = successor_node.left , node.left
+                    if successor_node.left:
+                        successor_node.left.parent = successor_node
+                if self._root == node:
+                    self._root = successor_node
+                node.parent,successor_node.parent = successor_node,node.parent
+                if node.left:
+                    node.left.parent = node
+                if node.right:
+                    node.right.parent = node
+                if parent_node:
+                    if parent_node.left ==node:
+                        parent_node.left = successor_node
+                    else:
+                        parent_node.right = successor_node
+                return self._heapify_down(node)
         
-        pass
+            # 왼쪽만 후보 일때
+            successor_node = node.left
+
+            successor_node.left,node.left= node,successor_node.left
+            successor_node.right,node.right = node.right,successor_node.right
+            if successor_node.right:
+                successor_node.right.parent = successor_node
+            if self._root == node:
+                self._root = successor_node
+            successor_node.parent,node.parent = node.parent,successor_node
+            if node.left:
+                node.left.parent = node
+            if node.right:
+                node.right.parent = node
+            if parent_node:
+                if parent_node.left ==node:
+                    parent_node.left = successor_node
+                else:
+                    parent_node.right = successor_node
+            return self._heapify_down(node)
+        elif node.right and node.right.data < node.data:
+            successor_node = node.right
+
+            successor_node.right,node.right = node,successor_node.right
+            successor_node.left,node.left = node.left,successor_node.left
+
+            if successor_node.left:
+                successor_node.left.parent = successor_node
+            if self._root== node:
+                self._root = successor_node
+            successor_node.parent,node.parent = node.parent,successor_node
+            if node.left:
+                node.left.parent = node
+            if node.right:
+                node.right.parent = node
+            if parent_node:
+                if parent_node.left ==node:
+                    parent_node.left = successor_node
+                else:
+                    parent_node.right = successor_node
+            return self._heapify_down(node)
+        else:
+            return
+    def find_last_node(self):
+        node = self._root
+        for i in find_route(self.size-1):
+            if i % 2 == 1:
+                node = node.left
+            else:
+                node = node.right
+            if (self.size-1)%2 == 1:
+                node = node.left
+            else:
+                node = node.right
+            
+        
+            
+        return node
+        
     def peek(self):
         if self._root is None:
             return None
@@ -192,10 +293,6 @@ def find_route(size):
         find_idx = (find_idx-1)//2
         search_idx_list.append(find_idx)
     return search_idx_list[::-1]
-
-
-
-
 
 
 def search(data,node:TreeNode):

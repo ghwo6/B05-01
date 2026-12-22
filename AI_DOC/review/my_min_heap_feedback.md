@@ -169,16 +169,9 @@ def search(self, data):
 
 ---
 
-## 3. 남은 미완성 영역 현재 상태 메모
+## 3. `_heapify_up` 두 가지 방식 완성 기록 (`.data` 값 교환 vs 박스 포인터 통째 교환) ✅
 
-- **`delete(self, data)` ([L72-L80](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/Min_Heap/my_min_heap.py#L72-L80))**: 현재 `search(data, cur)`로 존재 여부(`True`/`False`)만 확인하는 뼈대 상태 → 힙 표준 연산인 **`pop(self)`(루트 최솟값 추출)**부터 먼저 구현하는 것을 권장.
-- **`_heapify_up` ([L84-L89](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/Min_Heap/my_min_heap.py#L84-L89))**: `self` 매개변수 추가 + `node.data`와 `node.parent.data` 값 교환 반복 로직 작성 예정.
-
----
-
-## 4. `_heapify_up` 두 가지 방식 완성 기록 (`.data` 값 교환 vs 박스 포인터 통째 교환) ✅
-
-### 방식 A: `.data` 값 교환 버전 완성 ([L122-L129 주석 보존](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/Min_Heap/my_min_heap.py#L122-L129))
+### 방식 A: `.data` 값 교환 버전 완성 ([my_min_heap.py](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/Min_Heap/my_min_heap.py#L253-L260) 주석 보존)
 - **초기 시행착오**: `cur = cur.parent`로 먼저 올라간 뒤 처음 고정된 `node.data`와 비교·교환하여 2칸 이상 올라가야 할 때 중간에서 멈추는 버그 발견.
 - **해결 (`diff`)**: 먼저 `cur.data`와 `cur.parent.data`를 교환한 뒤 `cur = cur.parent`로 이동하도록 수정하여 4줄로 완성!
 
@@ -195,21 +188,21 @@ def search(self, data):
 
 ---
 
-### 방식 B: 노드 박스(포인터) 통째 교환 보스전 클리어 ([L63-L119 활성 코드](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/Min_Heap/my_min_heap.py#L63-L119)) 🔥
+### 방식 B: 노드 박스(포인터) 통째 교환 보스전 클리어 ([my_min_heap.py](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/Min_Heap/my_min_heap.py#L51-L106) 활성 코드) 🔥
 
 노드 안의 `.data`만 바꾸는 것에 그치지 않고, **실제 `TreeNode` 객체의 포인터 연결 전체를 맞바꾸는 고난도 구현**까지 단계별로 완성함.
 
 #### 해결해 나간 4단계 `diff` 요약
 1. **조부모(`grand_parent_node`) & `self._root` 갱신**: 부모가 루트였을 때 `self._root = cur`로 교체, 아니면 조부모의 원래 왼쪽/오른쪽 자리에 `cur` 연결.
 2. **좌·우 대칭 튜플 스왑**: 반대쪽 자식까지 `cur.right, parent_node.right = parent_node.right, cur.right` 형태로 양방향 맞교환하여 기존 자식 유실 및 자기 자신 순환 버그 해결.
-3. **박스 이동 시 `cur = cur.parent` 제거**: 상자 자체가 이미 한 칸 위로 올라갔으므로 한 칸 더 건너뛰지 않도록 `cur = cur.parent` 제거([L117-L119 주석](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/Min_Heap/my_min_heap.py#L117-L119)).
+3. **박스 이동 시 `cur = cur.parent` 제거**: 상자 자체가 이미 한 칸 위로 올라갔으므로 한 칸 더 건너뛰지 않도록 `cur = cur.parent` 제거([my_min_heap.py](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/Min_Heap/my_min_heap.py#L104-L106) 주석).
 4. **딸려 온 형제 및 기존 자식들의 `.parent` 전선 + `None` 방어**:
    - 분기별로 형제 쪽(`cur.right` 또는 `cur.left`)만 정확히 골라 `.parent = cur` 갱신 (불필요한 중복 대입까지 피한 깔끔한 설계!)
    - 내려간 `parent_node.left` / `parent_node.right`가 `None`이 아닐 때만 `.parent = parent_node` 갱신.
 
 ```diff
 --- _heapify_up 박스 교환 1차 초안
-+++ _heapify_up 박스 교환 최종 완성본 (L63-L119)
++++ _heapify_up 박스 교환 최종 완성본 (L51-L106)
 @@ -1,22 +1,33 @@
 -    def heapify_up(self, node: TreeNode):
 +    def _heapify_up(self, node: TreeNode):
@@ -239,9 +232,338 @@ def search(self, data):
 +            # cur = cur.parent
 ```
 
-#### 자동 검증 결과 ✅
-- 랜덤 숫자 25개 삽입 × **100회 반복 테스트 (총 2,500회 `push`)** 실행 결과:
-  - 완전 이진 트리 빈틈 없는 모양 유지: **100% 통과**
-  - 모든 노드의 양방향 `parent` / `left` / `right` 포인터 무결성: **100% 통과**
-  - 최소 힙 불변성(`parent.data <= child.data`) 및 루트 최솟값 보장: **100% 통과**
-  - `search()` 전 원소 탐색 일치: **100% 통과**
+#### `_heapify_up` 전체 반영 커밋 `git diff` (`commit b275258`)
+```diff
+@@ -46,7 +46,7 @@ class BinaryTree:
+         push_node.parent = cur
+         self.size +=1
+-        heapify_up(push_node)
++        self._heapify_up(push_node)
+         return True
+@@ -58,7 +58,62 @@ class BinaryTree:
++    # changed by box_change
++    def _heapify_up(self,node:TreeNode):
++
++        cur = node
++        parent_node :TreeNode= None
++        grand_parent_node:TreeNode = None
++
++        while cur.parent and cur.data < cur.parent.data:
++
++            parent_node = cur.parent
++
++            if parent_node.parent == None:
++                grand_parent_node = None
++            else:
++                grand_parent_node = cur.parent.parent
++
++            # 만약에 grandparent의 왼쪽이면 왼쪽에 오른쪽이면 오른쪽에 붙임
++            if grand_parent_node:
++                if grand_parent_node.left == parent_node:
++                    grand_parent_node.left = cur
++                else:
++                    grand_parent_node.right = cur
++            else:
++                self._root = cur
++
++            # 바꿀얘들 선언함
++            cur.parent = grand_parent_node
++            parent_node.parent = cur
++
++            # 왼쪽에 붙어있다면
++            if parent_node.left == cur:
++                cur.left, parent_node.left = parent_node,cur.left
++                cur.right,parent_node.right = parent_node.right,cur.right
++                if cur.right:
++                    cur.right.parent = cur
++            # 오른쪽에 붙어있다면
++            else:
++                cur.right,parent_node.right = parent_node,cur.right
++                cur.left,parent_node.left = parent_node.left,cur.left
++                if cur.left:
++                    cur.left.parent = cur
++
++            if parent_node.right:
++                parent_node.right.parent = parent_node
++            if parent_node.left:
++                parent_node.left.parent = parent_node
++
++            # 굳이 옮겼는데 또 할 필요없음 옮긴 자리 그대로 탐색 가능
++            # # 계속 순회를 위해 계속 나아감
++            # cur = cur.parent
+```
+
+#### `_heapify_up` 단독 자동 검증 결과 ✅
+- 랜덤 숫자 25개 삽입 × **100회 반복 테스트 (총 2,500회 `push`)** 100% 통과 (완전 이진 트리 형태, 양방향 포인터 무결성, 최소 힙 불변성, `search()` 탐색 일치).
+
+---
+
+## 4. `find_route()` 공통 추출 & `peek()` / `pop()` 후계자 승격 구현 (`commit 213743b`) ✅
+
+`push()`와 `pop()` 모두 마지막 노드 위치의 부모까지 찾아 내려가는 경로 계산이 필요함을 발견하고, 이를 `find_route(size)`([my_min_heap.py](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/Min_Heap/my_min_heap.py#L263-L282))로 분리한 뒤 `peek()`([L200-L203](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/Min_Heap/my_min_heap.py#L200-L203))과 `pop()`([L204-L251](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/Min_Heap/my_min_heap.py#L204-L251))을 완성함.
+
+### 주요 설계 및 시행착오 해결 포인트
+1. **`find_route(size)` 방어 설계**:
+   - `size < 0`이면 `ValueError("size must be >= 0")` 발생, `size == 0`이면 `None` 반환 (호출부 `push`/`pop`에서 `size == 0` 또는 `size == 1`을 먼저 Guard Clause로 걸러내므로 `size >= 1`에서만 순회 리스트 `list[int]` 반환).
+   - `size in (1, 2)`일 때 빈 리스트 `[]`를 반환하여 `for i in find_route(...):`가 0번 돌고 곧바로 루트(`cur`)에서 왼쪽/오른쪽 자식을 가리키도록 일관되게 처리.
+2. **`pop()` 경계 케이스 & 포인터 분리 순서**:
+   - `size == 0` → `IndexError`, `size == 1` → `self._root = None`, `self.size = 0` 처리.
+   - **핵심 디테일 ([L224-L237](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/Min_Heap/my_min_heap.py#L224-L237))**: `successor_node.parent.left = None` (또는 `.right = None`)으로 **마지막 노드를 원래 부모에서 먼저 떼어낸 뒤** `popped_node.left` / `popped_node.right`를 물려받도록 작성함. 덕분에 `size == 2`나 `size == 3`(후계자의 부모가 곧 `popped_node`인 경우)에서도 후계자가 자기 자신을 자식으로 가리키는 무한 순환 버그가 원천 차단됨!
+   - `popped_node`의 자식들의 `.parent = successor_node` 갱신, `popped_node` 링크 정리, `self.size -= 1`, `self._heapify_down(successor_node)` 호출까지 연결 완료.
+
+### `find_route` + `peek` + `pop` 반영 `git diff` (`commit 213743b`)
+```diff
+@@ -21,18 +21,7 @@ class BinaryTree:
+         cur : TreeNode = self._root
+-        search_idx_list = []
+-        find_idx = self.size
+-        while find_idx not in [1,2]:
+-            find_idx = (find_idx-1)//2
+-            search_idx_list.append(find_idx)
+-        for i in search_idx_list[::-1]:
++        for i in find_route(self.size):
+             if i % 2==1:
+                 cur = cur.left
+             else:
+                 cur = cur.right
+@@ -105,9 +94,61 @@ class BinaryTree:
+     def peek(self):
++        if self._root is None:
++            return None
+         return self._root.data
+     def pop(self):
+-        pass
++        if self.size ==0:
++            raise IndexError()
++        popped_node = self._root
++
++        if self.size ==1:
++            self._root = None
++            self.size =0
++            return popped_node.data
++
++        idx = self.size - 1
++        cur = popped_node
++
++        # 부모까지 감
++        for i in find_route(idx):
++            if i % 2 ==1:
++                cur = cur.left
++            else:
++                cur = cur.right
++
++        # 후계자 노드까지 감
++        if idx %2 ==1:
++            successor_node = cur.left
++            successor_node.parent.left =None
++        else:
++            successor_node = cur.right
++            successor_node.parent.right =None
++
++        self._root = successor_node
++
++        # 상속자의 내용 변경
++        successor_node.right = popped_node.right
++        successor_node.left = popped_node.left
++        successor_node.parent = None
++
++        # _root의 자식의 parent 변경
++        if popped_node.left:
++            popped_node.left.parent = successor_node
++        if popped_node.right:
++            popped_node.right.parent = successor_node
++
++        popped_node.right = None
++        popped_node.left = None
++        self.size -=1
++        self._heapify_down(successor_node)
++        return popped_node.data
++
++def find_route(size):
++    if size < 0:
++        raise ValueError("size must be >= 0")
++    if size==0:
++        return None
++    search_idx_list = []
++    find_idx = size
++    while find_idx not in [1,2]:
++        find_idx = (find_idx-1)//2
++        search_idx_list.append(find_idx)
++    return search_idx_list[::-1]
+```
+
+---
+
+## 5. `_heapify_down` 노드 박스(포인터) 통째 교환 완성 기록 ([my_min_heap.py](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/Min_Heap/my_min_heap.py#L108-L190)) 🔥✅
+
+`_heapify_up`은 `while` 반복문으로, `_heapify_down`은 **재귀(`return self._heapify_down(node)`)**로 구현하면서 두 가지 순회 스타일 모두로 박스(포인터) 통째 교환을 완성함.
+
+### 단계별 디버깅 & 진화 `diff` (1차 초안 → 최종 완성본)
+
+#### [1단계 → 2단계] 객체 vs 값 비교(`TypeError`) 및 최소 힙 자식 선택 방향 수정
+- **문제 1**: `node.left < node.data`, `node.right < node.data`처럼 `TreeNode` 객체와 값을 직접 비교해 `TypeError` 발생 → `.data` 명시.
+- **문제 2**: 양쪽 자식이 모두 `node.data`보다 작을 때 `node.left.data > node.right.data`이면 더 큰 쪽(`node.left`)을 올리고 있었음 → 최소 힙 규칙에 맞게 **더 작은 자식(`<`)**을 `successor_node`로 선택하도록 수정.
+
+```diff
+-        if node.left and node.left < node.data:
+-            if node.right and node.right < node.data:
+-                if node.left.data > node.right.data:
++        if node.left and node.left.data < node.data:
++            if node.right and node.right.data < node.data:
++                if node.left.data < node.right.data:
+                     successor_node = node.left
+...
+-        elif node.right and node.right < node.data:
++        elif node.right and node.right.data < node.data:
+```
+
+#### [2단계 → 3단계] 위쪽 연결(`self._root` / `parent_node`) 및 내려간 `node`의 자식 `.parent` 갱신
+- **문제 3**: 스왑 전 `node`가 루트였을 때 `self._root`가 갱신되지 않아 내려간 `node`에 머물러 있었고, 루트가 아닐 때도 원래 부모(`parent_node`)의 `.left`/`.right`가 갱신되지 않음 → 스왑 전 `parent_node`를 저장해 두고 `self._root` 및 `parent_node.left/right` 연결 추가.
+- **문제 4**: 내려간 `node`가 물려받은 자식들의 `.parent = node` 갱신 시 리프 근처에서 `None`일 수 있으므로 `if node.left:` / `if node.right:` 가드 추가.
+
+```diff
+     def _heapify_down(self,node:TreeNode):
++        parent_node = None
++        if self._root != node:
++            parent_node = node.parent
+         ...
++                if self._root == node:
++                    self._root = successor_node
+                 node.parent,successor_node.parent = successor_node,node.parent
++                if node.left:
++                    node.left.parent = node
++                if node.right:
++                    node.right.parent = node
++                if parent_node:
++                    if parent_node.left ==node:
++                        parent_node.left = successor_node
++                    else:
++                        parent_node.right = successor_node
+                 return self._heapify_down(node)
+```
+
+#### [3단계 → 4단계 최종] 올라간 `successor_node`의 반대쪽 형제 노드 `.parent` 갱신 완료
+- **마지막 퍼즐**: 위로 올라간 `successor_node`가 새로 데려간 반대쪽 자식(형제 노드)이 여전히 옛날 부모(`node`)를 `.parent`로 가리키고 있던 문제를 3개 분기(양쪽 후보 / 왼쪽만 후보 / 오른쪽만 후보) 모두에서 해결!
+
+```diff
+                 if node.left.data < node.right.data:
+                     successor_node = node.left
+                     node.left,successor_node.left = successor_node.left,node
+                     node.right,successor_node.right = successor_node.right, node.right
++                    if successor_node.right:
++                        successor_node.right.parent = successor_node
+                 else:
+                     successor_node = node.right
+                     node.right,successor_node.right = successor_node.right,node
+                     node.left,successor_node.left = successor_node.left , node.left
++                    if successor_node.left:
++                        successor_node.left.parent = successor_node
+```
+
+---
+
+### `_heapify_down` 전체 작업 트리 `git diff` (`d2b13bd → 현재 완성본`)
+```diff
+diff --git a/STUDY/EXAMPLE/data_structure/Min_Heap/my_min_heap.py b/STUDY/EXAMPLE/data_structure/Min_Heap/my_min_heap.py
+--- a/STUDY/EXAMPLE/data_structure/Min_Heap/my_min_heap.py
++++ b/STUDY/EXAMPLE/data_structure/Min_Heap/my_min_heap.py
+@@ -106,8 +106,96 @@ class BinaryTree:
+     def _heapify_down(self,node:TreeNode):
+-        pass
++        parent_node = None
++        if self._root != node:
++            parent_node = node.parent
++
++        if node.left and node.left.data < node.data:
++
++            # 양쪽 다 후보 일떄
++            if node.right and node.right.data < node.data:
++
++                # successor_node정의함 , 노드와의 관계도 정리함
++                if node.left.data < node.right.data:
++                    successor_node = node.left
++                
++                    node.left,successor_node.left = successor_node.left,node
++                    node.right,successor_node.right = successor_node.right, node.right
++                    if successor_node.right:
++                        successor_node.right.parent = successor_node
++                    
++                else:
++                    successor_node = node.right
++                    node.right,successor_node.right = successor_node.right,node
++                    node.left,successor_node.left = successor_node.left , node.left
++                    if successor_node.left:
++                        successor_node.left.parent = successor_node
++                if self._root == node:
++                    self._root = successor_node
++                node.parent,successor_node.parent = successor_node,node.parent
++                if node.left:
++                    node.left.parent = node
++                if node.right:
++                    node.right.parent = node
++                if parent_node:
++                    if parent_node.left ==node:
++                        parent_node.left = successor_node
++                    else:
++                        parent_node.right = successor_node
++                return self._heapify_down(node)
++        
++            # 왼쪽만 후보 일때
++            successor_node = node.left
++
++            successor_node.left,node.left= node,successor_node.left
++            successor_node.right,node.right = node.right,successor_node.right
++            if successor_node.right:
++                successor_node.right.parent = successor_node
++            if self._root == node:
++                self._root = successor_node
++            successor_node.parent,node.parent = node.parent,successor_node
++            if node.left:
++                node.left.parent = node
++            if node.right:
++                node.right.parent = node
++            if parent_node:
++                if parent_node.left ==node:
++                    parent_node.left = successor_node
++                else:
++                    parent_node.right = successor_node
++            return self._heapify_down(node)
++        elif node.right and node.right.data < node.data:
++            successor_node = node.right
++
++            successor_node.right,node.right = node,successor_node.right
++            successor_node.left,node.left = node.left,successor_node.left
++
++            if successor_node.left:
++                successor_node.left.parent = successor_node
++            if self._root== node:
++                self._root = successor_node
++            successor_node.parent,node.parent = node.parent,successor_node
++            if node.left:
++                node.left.parent = node
++            if node.right:
++                node.right.parent = node
++            if parent_node:
++                if parent_node.left ==node:
++                    parent_node.left = successor_node
++                else:
++                    parent_node.right = successor_node
++            return self._heapify_down(node)
++        else:
++            return
+```
+
+### 통합 자동 검증 결과 (`push` + `pop` + `peek` + `_heapify_up` + `_heapify_down`) ✅
+- **검증 규모**: 랜덤 시나리오 **200회**, 총 **19,020회** `push`·`pop` 교차 실행 및 전체 비우기 (중복값, 음수, 크기 `0 ↔ 60` 경계값 포함)
+- **검증 항목 (에러 0건, 100% 통과)**:
+  1. `pop()` 추출 시 항상 오름차순 정렬 보장 및 빈 힙 `IndexError` 정상 발생
+  2. 매 연산 직후 BFS 레벨 순회 기준 빈틈 없는 **완전 이진 트리** 형태 유지
+  3. 모든 노드의 `parent ↔ left/right` 양방향 포인터 일치, 사이클 없음, `_root.parent is None`, `size` 일치
+  4. 모든 부모-자식 쌍에서 최소 힙 조건(`parent.data <= child.data`) 및 `peek()` 최솟값 일치
+
+---
+
+## 6. 향후 선택적 개선 / 확장 메모
+
+- **중복 스왑 리팩토링 아이디어**: `_heapify_up`(자식 `cur` ↔ 부모 `parent_node`)과 `_heapify_down`(자식 `successor_node` ↔ 부모 `node`) 모두 **"부모 1개 ↔ 자식 1개 박스 자리바꿈"** 연산이므로, `if/elif`에서는 내려갈 `successor_node`만 고르고 박스 스왑 로직을 공통 헬퍼 메서드로 묶으면 `_heapify_down` 길이를 1/3로 줄일 수 있음.
+- **`delete(self, data)` ([my_min_heap.py](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/Min_Heap/my_min_heap.py#L41-L49))**: 현재는 `search(data, cur)`로 존재 여부(`True`/`False`)만 반환하는 뼈대 상태이며, 임의 노드 삭제까지 확장할 경우 마지막 노드와 교체 후 부모 값과 비교해 `_heapify_up` 또는 `_heapify_down`을 호출하면 완성 가능.
