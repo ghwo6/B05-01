@@ -39,17 +39,75 @@ class BinaryTree:
         return True
 
     def delete(self,data):
+        # 노드가 하나도 없으면
         if not self._root:
             return False
+        
         delete_node = search(data,self._root)
+
+        # delete_node를 찾지 못했을떄
         if not delete_node:
             return False
-        successor_node = find_route(self.size-1)
-            
-            
+        
+        # 후계자 노드를 찾는다. (마지막 노드)
+        successor_node = self.find_last_node()
 
-                    
+        # 삭제할 노드가 마지막 노드라면
+        if delete_node == successor_node:
+            # 부모가 있다면
+            if delete_node.parent:
+                # 왼쪽에 붙은 자식이면
+                if delete_node.parent.left == delete_node:
+                    delete_node.parent.left = None
+                # 오른쪽에 붙은 자식이면    
+                if delete_node.parent.right == delete_node:
+                    delete_node.parent.right = None
+            # delete_node가 마지막 노드이고 self._root 이면
+            else:
+                self._root = None
 
+            # 부모가 있든 없든
+            delete_node.parent = None
+
+        # 삭제할 노드가 마지막 노드가 아니면
+        else:
+            # 부모가 있었으면
+            if successor_node.parent:
+                if successor_node.parent.left == successor_node:
+                    successor_node.parent.left = None
+                else:
+                    successor_node.parent.right = None
+
+            if delete_node.parent:
+                if delete_node.parent.left == delete_node:
+                    delete_node.parent.left = successor_node
+                else:
+                    delete_node.parent.right = successor_node
+
+                successor_node.parent = delete_node.parent
+                delete_node.parent = None
+                
+            # delete_node가 self._root이면
+            else:
+                self._root = successor_node
+                successor_node.parent = None
+
+            if delete_node.left:
+                delete_node.left.parent = successor_node
+                successor_node.left = delete_node.left
+                delete_node.left = None
+            
+            if delete_node.right:
+                delete_node.right.parent = successor_node
+                successor_node.right = delete_node.right
+                delete_node.right = None
+
+            if successor_node.parent and successor_node.data < successor_node.parent.data:
+                self._heapify_up(successor_node)
+            else:
+                self._heapify_down(successor_node)
+
+            
         self.size -=1
 
         return True
@@ -193,19 +251,25 @@ class BinaryTree:
             return self._heapify_down(node)
         else:
             return
+        
     def find_last_node(self):
+
+        if self.size ==0:
+            raise IndexError("아무노드도 들어있지 않습니다.")
+        elif self.size==1:
+            return self._root
+
         node = self._root
         for i in find_route(self.size-1):
             if i % 2 == 1:
                 node = node.left
             else:
                 node = node.right
-            if (self.size-1)%2 == 1:
-                node = node.left
-            else:
-                node = node.right
-            
-        
+
+        if (self.size-1)%2 == 1:
+            node = node.left
+        else:
+            node = node.right
             
         return node
         

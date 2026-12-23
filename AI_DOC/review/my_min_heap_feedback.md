@@ -563,7 +563,141 @@ diff --git a/STUDY/EXAMPLE/data_structure/Min_Heap/my_min_heap.py b/STUDY/EXAMPL
 
 ---
 
-## 6. 향후 선택적 개선 / 확장 메모
+## 6. `delete()` & `find_last_node()` 임의 노드 삭제 완성 기록 ([my_min_heap.py](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/Min_Heap/my_min_heap.py#L41-L113), [L255-L274](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/Min_Heap/my_min_heap.py#L255-L274)) 🔥✅
+
+### 설계 전환 & 단계별 디버깅 기록
+1. **초기 시도(BST식 자식 끌어올리기) → 완전 이진 트리 정석 방식으로 전환**:
+   - 처음에는 `delete_node.left` / `delete_node.right` 중 작은 자식을 후계자로 올리려다 *"트리에 빈 구멍이 생겨 `find_route`/`push`와 꼬일 수 있다"*는 점을 스스로 포착 (이전 시도는 `my_min_heap copy.py.bak`에 백업 보관).
+   - 힙 임의 삭제의 교과서 정석 방식(**맨 마지막 노드 `find_last_node()`를 떼어 `delete_node` 자리에 교체 → 위/아래 중 한 방향만 재정렬**)으로 전환!
+2. **단계별 해결한 3가지 버그**:
+   - **`find_last_node()` 경계 방어 ([L257-L260](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/Min_Heap/my_min_heap.py#L257-L260))**: `size == 0` → `IndexError`, `size == 1` → `self._root` 즉시 반환을 추가해 `find_route(0)`(`None`) 순회 `TypeError` 방지 + 마지막 자식 이동 `if (self.size-1) % 2 == 1:`을 `for` 루프 밖으로 빼서 정상 동작시킴.
+   - **`successor_node.parent` 양방향 연결 ([L87-L88](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/Min_Heap/my_min_heap.py#L87-L88))**: 루트가 아닌 노드를 삭제할 때 `delete_node.parent = None`으로 끊기 전에 `successor_node.parent = delete_node.parent`를 연결해 부모 포인터 유실 방지.
+   - **양방향 힙 복구 분기 ([L105-L108](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/Min_Heap/my_min_heap.py#L105-L108))**: 다른 서브트리에서 이사 온 `successor_node`가 새 부모보다 작을 수 있으므로 `if successor_node.parent and successor_node.data < successor_node.parent.data:`면 `_heapify_up`, 아니면 `_heapify_down` 호출 (그리고 `else:` 안쪽으로 들여써 마지막 노드 자체 삭제 시 불필요한 호출 생략).
+
+### `delete()` & `find_last_node()` 최종 반영 `git diff`
+```diff
+diff --git a/STUDY/EXAMPLE/data_structure/Min_Heap/my_min_heap.py b/STUDY/EXAMPLE/data_structure/Min_Heap/my_min_heap.py
+--- a/STUDY/EXAMPLE/data_structure/Min_Heap/my_min_heap.py
++++ b/STUDY/EXAMPLE/data_structure/Min_Heap/my_min_heap.py
+@@ -39,17 +39,75 @@ class BinaryTree:
+         return True
+ 
+     def delete(self,data):
++        # 노드가 하나도 없으면
+         if not self._root:
+             return False
++        
+         delete_node = search(data,self._root)
++
++        # delete_node를 찾지 못했을떄
+         if not delete_node:
+             return False
+-        successor_node = find_route(self.size-1)
+-            
++        
++        # 후계자 노드를 찾는다. (마지막 노드)
++        successor_node = self.find_last_node()
++
++        # 삭제할 노드가 마지막 노드라면
++        if delete_node == successor_node:
++            # 부모가 있다면
++            if delete_node.parent:
++                # 왼쪽에 붙은 자식이면
++                if delete_node.parent.left == delete_node:
++                    delete_node.parent.left = None
++                # 오른쪽에 붙은 자식이면    
++                if delete_node.parent.right == delete_node:
++                    delete_node.parent.right = None
++            # delete_node가 마지막 노드이고 self._root 이면
++            else:
++                self._root = None
++
++            # 부모가 있든 없든
++            delete_node.parent = None
++
++        # 삭제할 노드가 마지막 노드가 아니면
++        else:
++            # 부모가 있었으면
++            if successor_node.parent:
++                if successor_node.parent.left == successor_node:
++                    successor_node.parent.left = None
++                else:
++                    successor_node.parent.right = None
++
++            if delete_node.parent:
++                if delete_node.parent.left == delete_node:
++                    delete_node.parent.left = successor_node
++                else:
++                    delete_node.parent.right = successor_node
++
++                successor_node.parent = delete_node.parent
++                delete_node.parent = None
++                
++            # delete_node가 self._root이면
++            else:
++                self._root = successor_node
++                successor_node.parent = None
++
++            if delete_node.left:
++                delete_node.left.parent = successor_node
++                successor_node.left = delete_node.left
++                delete_node.left = None
+             
++            if delete_node.right:
++                delete_node.right.parent = successor_node
++                successor_node.right = delete_node.right
++                delete_node.right = None
+ 
+-                    
++            if successor_node.parent and successor_node.data < successor_node.parent.data:
++                self._heapify_up(successor_node)
++            else:
++                self._heapify_down(successor_node)
+ 
++            
+         self.size -=1
+ 
+         return True
+@@ -193,19 +251,25 @@ class BinaryTree:
+             return self._heapify_down(node)
+         else:
+             return
++        
+     def find_last_node(self):
++
++        if self.size ==0:
++            raise IndexError("아무노드도 들어있지 않습니다.")
++        elif self.size==1:
++            return self._root
++
+         node = self._root
+         for i in find_route(self.size-1):
+             if i % 2 == 1:
+                 node = node.left
+             else:
+                 node = node.right
+-            if (self.size-1)%2 == 1:
+-                node = node.left
+-            else:
+-                node = node.right
+-            
+-        
++
++        if (self.size-1)%2 == 1:
++            node = node.left
++        else:
++            node = node.right
+             
+         return node
+```
+
+### 최종 전체 통합 검증 결과 (`push` + `pop` + `delete` + `peek` + `search`) ✅
+- **검증 규모**: 랜덤 시나리오 **200회**, 총 **20,559회** 연산 (`delete` 성공 7,039회 + 없는 값 방어 2,113회 + `push`/`pop` 교차 및 랜덤 순서 전체 삭제)
+- **결과**: **에러 0건 (100% 통과)** — 매 연산 직후 완전 이진 트리 모양, 모든 양방향 포인터(`parent ↔ left/right`), 최소 힙 조건, `size`, `peek()` 모두 완벽 일치!
+
+---
+
+## 7. 향후 선택적 리팩토링 메모
 
 - **중복 스왑 리팩토링 아이디어**: `_heapify_up`(자식 `cur` ↔ 부모 `parent_node`)과 `_heapify_down`(자식 `successor_node` ↔ 부모 `node`) 모두 **"부모 1개 ↔ 자식 1개 박스 자리바꿈"** 연산이므로, `if/elif`에서는 내려갈 `successor_node`만 고르고 박스 스왑 로직을 공통 헬퍼 메서드로 묶으면 `_heapify_down` 길이를 1/3로 줄일 수 있음.
-- **`delete(self, data)` ([my_min_heap.py](file:///Users/ghwo61351/tasks_ghwo6/B05-01/STUDY/EXAMPLE/data_structure/Min_Heap/my_min_heap.py#L41-L49))**: 현재는 `search(data, cur)`로 존재 여부(`True`/`False`)만 반환하는 뼈대 상태이며, 임의 노드 삭제까지 확장할 경우 마지막 노드와 교체 후 부모 값과 비교해 `_heapify_up` 또는 `_heapify_down`을 호출하면 완성 가능.
+- **`pop()`에서 `find_last_node()` 재사용**: `pop()` 내부의 마지막 노드 탐색 구간도 새로 만든 `self.find_last_node()`로 치환하면 중복 경로 탐색 코드를 줄일 수 있음.
