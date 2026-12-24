@@ -2,7 +2,7 @@
 from sys import argv,exit
 
 if __name__ == "__main__":
-    argv
+    
 
 
 
