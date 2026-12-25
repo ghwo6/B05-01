@@ -1,11 +1,23 @@
-
 from sys import argv,exit
+from . import cli
 
 if __name__ == "__main__":
-    
+    try:
+        cli.repl()
+    except KeyboardInterrupt:
+        print()
+        print("ctrl + c를 입력받았습니다.")
+        exit()
+
+    except (IOError,EOFError):
+        print()
+        print("긴급하게 종료합니다.")
+        exit()
 
 
 
+
+    # useage) sys.argv
     # print(argv[:])
 
     # python3.12 -m mini_redis 
