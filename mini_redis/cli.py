@@ -1,6 +1,7 @@
 # import argparse
 from sys import stdin,stdout
 import signal
+import storage
 
 # readline을 사용하면 input() 을 쓸떄 전에 입력한 명령어를 빠르게 입력할 수 있다고 함
 # import readline
@@ -61,7 +62,10 @@ def f_eval(u_input_list):
         return
     
     if len(u_input_list) > 0:
-        func = u_input_list[0].lower()
+        u_input_list = [s.lower() for s in u_input_list]
+
+        func = u_input_list[0]
+
         print(f"func = {func}")
         print(u_input_list)
 
@@ -83,7 +87,7 @@ def f_eval(u_input_list):
     elif func == "keys":
         ...
     elif func == "config":
-        ...
+        config(u_input_list)
     elif func == "info":
         ...
     elif func == "expire":
@@ -92,3 +96,19 @@ def f_eval(u_input_list):
         ...
 
 
+def config(user_input_list:list[str]):
+    if len(user_input_list) == 4:
+        if user_input_list[1] == "set" and user_input_list[2]=="maxmemory":
+            max_memory :str= user_input_list[3]
+            if max_memory.isdigit():
+                storage.set_max_memory(max_memory)
+                return
+            else:
+                stdout.write("(error) ERR value is not an integer or out of range")
+                stdout.flush()
+
+    ...
+
+if __name__ == "__main__":
+    config(["config","set","maxmemory", "abc"])
+    config(["config","set","maxmemory", "11"])
