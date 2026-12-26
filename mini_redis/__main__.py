@@ -1,4 +1,4 @@
-from sys import argv,exit
+from sys import exit
 from . import cli
 
 if __name__ == "__main__":

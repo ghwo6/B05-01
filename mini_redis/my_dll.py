@@ -156,7 +156,72 @@ class DoubleLinkedList:
             return cur
         else:
             return
+    def delete(self,key):
+        delete_node = self.search(key)
+        if not delete_node:
+            return False
         
+        prev_nove = delete_node.prev
+
+        # 생각해 보니 아래 3줄을 그 아래 1줄로 바꿔도 됨 어차피 None이면 None 입력될것임
+
+        # if delete_node.next:
+        #     next_node = delete_node.next
+        # next_node = delete_node.next if delete_node.next else None
+
+        next_node = delete_node.next
+        if delete_node == self.head and delete_node == self.tail:
+
+            self.head = None
+            self.tail = None
+
+            self.size = 0
+            return True
+
+        # 아래 4줄도 더 아래에 있는 4줄로 교체하였다.
+
+        # if not prev_nove:
+        #     self.head = next_node or None
+        # if not next_node:
+        #     self.tail = prev_nove or None
+        
+        
+        # if not prev_nove:
+        #     self.head = next_node
+        #     next_node.prev = None
+        # else:
+        #     prev_nove.next = next_node
+
+        # if not next_node:
+        #     self.tail = prev_nove
+        #     prev_nove.next = None
+        # else:
+        #     next_node.prev = prev_nove
+
+        # 노드가 두개 이상 있음
+        
+
+        if not prev_nove:
+            self.head = next_node
+
+        if not next_node:
+            self.tail = prev_nove
+
+        if prev_nove:
+            prev_nove.next = next_node
+
+        if next_node:
+            next_node.prev = prev_nove
+
+        
+        delete_node.prev = None
+        delete_node.next = None
+
+        self.size -=1
+
+        return True
+
+
     def read(self):
         if not self.head:
             return None

@@ -1,10 +1,11 @@
 from my_dll import DoubleLinkedList,Node
-
+from erorr_print import *
 class MiniRedis:
 
     def __init__(self):
         self.capacity = 8
-        self.buckets : list[DoubleLinkedList] = [DoubleLinkedList()] * self.capacity
+        # self.buckets : list[DoubleLinkedList] = [DoubleLinkedList()] * self.capacity
+        self.buckets : list[DoubleLinkedList] = [DoubleLinkedList() for _ in range(self.capacity)]
         self.load_factor = 0.75
         self.size = 0
         self.max_memory_limit = 0
@@ -46,7 +47,7 @@ class MiniRedis:
     def get(self,key:str):
         """찾으려는 key에 대한 value값을 반환한다."""
 
-        index = self._hash
+        index = self._hash(key)
         bucket :DoubleLinkedList= self.buckets[index]
 
         node : Node = bucket.search(key)
@@ -55,19 +56,20 @@ class MiniRedis:
         else:
             print("(nil)")
 
-def set_max_memory(self,memory_upper:int):
-    if not isinstance(memory_upper,int):
-        print("0 이상의 자연수로 입력해주세요")
+    def set_max_memory(self,memory_upper:int):  
+        if not isinstance(memory_upper,int):
+            print("0 이상의 자연수로 입력해주세요")
 
-    if memory_upper < 0:
-        # 개발자들에게는 필요할거 같음
-        print("메모리 상한선을 잘못 입력했습니다. (자연수로 입력해주세요.)")
+        if memory_upper < 0:
+            # 개발자들에게는 필요할거 같음
+            print("메모리 상한선을 잘못 입력했습니다. (자연수로 입력해주세요.)")
 
-    elif memory_upper == 0:
-        self.max_memory_limit = 0
-    else:
-        self.max_memory_limit = memory_upper
-    return
+        elif memory_upper == 0:
+            self.max_memory_limit = 0
+        else:
+            self.max_memory_limit = memory_upper
+        return
+
 
 
 # if __name__ == "__main__":
