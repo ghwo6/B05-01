@@ -21,7 +21,10 @@ class MiniRedis:
             # self.capacity 로 나눈값이다. -> 이것을 기준으로 여러 버킷중에 하나로 이동한다.
 
             # 값이 클거 같아서 더할때마다 나눠서 더함
-            S += (idx * (byte ** idx)) % self.capacity
+            # S += (idx * (byte ** idx)) % self.capacity
+
+            # len(글자)가 길어지면 성능의 하락이 염려된다고 해서 바꿈
+            S = (S * 31 + byte) % self.capacity
 
             # idx = index
             # byte = int
