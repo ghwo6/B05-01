@@ -7,10 +7,10 @@ class Node:
         self.prev:Node | None = None
 
     def get(self):
-        if len(self.data) == 2:
-            return self.data[1]
-        else:
-            ...
+        if len(self.data) != 2:
+            return None
+        return self.data[1]
+    
     def set(self,key,value):
         self.data = (key,value)
 
@@ -58,7 +58,7 @@ class DoubleLinkedList:
             
     def insert_back(self,key,value):
         """버킷의 DLL의 마지막에 (key,value)로 저장합니다."""
-        insert_node = Node(key,value)
+        insert_node = Node((key,value))
         if not self.tail:
             self.head = insert_node
             self.tail = insert_node
@@ -108,7 +108,7 @@ class DoubleLinkedList:
                 self.head = None
                 self.tail = None
                 self.size = 0
-                return remove_node.data
+                return remove_node
             
             self.tail=remove_node.prev
             remove_node.prev.next = None

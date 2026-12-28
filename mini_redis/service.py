@@ -1,4 +1,3 @@
-import storage
 from sys import stdout
 from .storage import MiniRedis
 from .erorr_print import *
@@ -34,6 +33,8 @@ def f_set(input_list:list[str]=[""]):
         return
     # 함수작성
     redis.set(input_list[1],input_list[2])
+    stdout.write("OK\n")
+    stdout.flush()
 
 def f_get(input_list:list[str]=[""]):
     command = input_list[0].upper()
@@ -41,7 +42,17 @@ def f_get(input_list:list[str]=[""]):
         argumentNumberError(command)
         return
     # 함수작성
-    redis.get(input_list[1])
+    value = redis.get(input_list[1])
+    if value is not None:
+        stdout.write(f"{value}\n")
+        stdout.flush()
+        return
+    else:
+        stdout.write("(nil)\n")
+        stdout.flush()
+        return
+    
+    
     
 def f_del(input_list:list[str]=[""]):
     command = input_list[0].upper()
@@ -49,7 +60,14 @@ def f_del(input_list:list[str]=[""]):
         argumentNumberError(command)
         return
     # 함수 작성
-    redis.delete()
+    is_deleted = redis.delete(input_list[1])
+    if is_deleted:
+        stdout.write("(integer) 1")
+        stdout.flush()
+        return
+    else:
+        stdout.write("(integer) 0")
+        stdout.flush()
 
 
 def exists(input_list:list[str]=[""]):
@@ -58,6 +76,14 @@ def exists(input_list:list[str]=[""]):
         argumentNumberError(command)
         return
     # 함수 작성
+    found = redis.exists(input_list[1])
+    if found:
+        stdout.write("(integer) 1")
+        stdout.flush()
+    else:
+        stdout.write("(integer) 0")
+        stdout.flush()
+
 
 def dbsize(input_list:list[str]=[""]):
     command = input_list[0].upper()

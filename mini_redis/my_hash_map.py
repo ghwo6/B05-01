@@ -6,7 +6,7 @@ class HashMap:
         # self.buckets : list[DoubleLinkedList] = [DoubleLinkedList()] * self.capacity
         self.buckets : list[DoubleLinkedList] = [DoubleLinkedList() for _ in range(self.capacity)]
         self.load_factor : float = 0.75
-        self.size = 0
+        self._size = 0
 
     def _hash(self,key:str):
         # print(f"원본 데이터 = {key}")
@@ -44,7 +44,10 @@ class HashMap:
             return
         else:
             bucket.insert_front(key,value)
-            self.size +=1
+            self._size +=1
+
+            if self._size > self.capacity * self.load_factor:
+                self.size_up()
             return
     def get(self,key:str) -> str | None:
         """찾으려는 key에 대한 value값을 반환한다."""
@@ -59,7 +62,7 @@ class HashMap:
         else:
             return None
     def remove(self,key)->bool:
-        if self.size ==0:
+        if self._size ==0:
             return False
         
         index = self._hash(key)
@@ -67,7 +70,7 @@ class HashMap:
 
         success:bool = bucket.delete(key)
         if success:
-            self.size -=1
+            self._size -=1
             return True
         else:
             return False
@@ -81,9 +84,9 @@ class HashMap:
         else:
             return False
     def size(self):
-        return self.size
+        return self._size
     def keys(self)-> list[str]:
-        if self.size ==0:
+        if self._size ==0:
             return []
         key_list = []
         for b in self.buckets:
@@ -92,3 +95,21 @@ class HashMap:
                 key_list.append(cur.data[0])
                 cur = cur.next
         return key_list
+    def size_up(self):
+        self.capacity *=2
+        k_v_list = []
+
+        for b in self.buckets:
+            if b.head:
+                cur = b.head
+                while cur and cur.data:
+                    if len(cur.data) ==2 :
+                        k_v_list.append((cur.data[0],cur.data[1]))
+                    self._size -= 1
+                    cur = cur.next
+        # self._size = 0
+        self.buckets = [DoubleLinkedList() for _ in range(self.capacity)]
+
+        for li in k_v_list:
+            self.put(li[0],li[1])
+        return

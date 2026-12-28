@@ -3,7 +3,6 @@ from time import monotonic
 class TreeNode:
     def __init__(self,data,expire_time:float):
         self.data = data
-        # self.expire_at = monotonic() + float(expire_time_from_now)
         self.expire_at = expire_time
         self.left : TreeNode | None = None
         self.right : TreeNode | None = None
