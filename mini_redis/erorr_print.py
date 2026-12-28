@@ -9,7 +9,7 @@ def unknownCommandError(command:str="None"):
     stdout.flush()
 # argument의 숫자가 잘못됨
 def argumentNumberError(command:str="None"):
-    stdout.write(f"(error) ERR wrong number of arguments for '<{command}>' command")
+    stdout.write(f"(error) ERR wrong number of arguments for '{command}' command")
     stdout.flush()
 
 # arguement가 int가 아님

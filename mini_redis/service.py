@@ -1,7 +1,7 @@
 import storage
 from sys import stdout
-from storage import MiniRedis
-from erorr_print import *
+from .storage import MiniRedis
+from .erorr_print import *
 
 redis = MiniRedis()
 
@@ -49,7 +49,8 @@ def f_del(input_list:list[str]=[""]):
         argumentNumberError(command)
         return
     # 함수 작성
-    redis.
+    redis.delete()
+
 
 def exists(input_list:list[str]=[""]):
     command = input_list[0].upper()
@@ -74,21 +75,23 @@ def keys(input_list:list[str]=[""]):
 
 def info(input_list:list[str]=[""]):
     command = input_list[0].upper()
-    if len(input_list) != 1:
+    if len(input_list) != 2:
         argumentNumberError(command)
         return
     # 함수 작성
+    elif input_list[3].lower() != "memory":
+        unknownCommandError()
 
 def expire(input_list:list[str]=[""]):
     command = input_list[0].upper()
-    if len(input_list) != 1:
+    if len(input_list) != 3:
         argumentNumberError(command)
         return
     # 함수 작성
 
 def ttl(input_list:list[str]=[""]):
     command = input_list[0].upper()
-    if len(input_list) != 1:
+    if len(input_list) != 2:
         argumentNumberError(command)
         return
     # 함수 작성
@@ -99,15 +102,23 @@ def config(user_input_list:list[str]):
         if user_input_list[1] == "set" and user_input_list[2]=="maxmemory":
             max_memory :str= user_input_list[3]
             if max_memory.isdigit():
-                storage.set_max_memory(max_memory)
-                return
-            else:
-                stdout.write("(error) ERR value is not an integer or out of range")
-                stdout.flush()
-    else:
-        stdout.write("(error) ERR wrong number of arguments for '<cmd>' command")
+                max_memory = int(max_memory)
+                if max_memory < 0:
+                    stdout.write("메모리 상한선을 잘못 입력했습니다. (자연수로 입력해주세요.)")
+                    stdout.flush()
 
-    ...
+                # 0도 포함
+                redis.set_max_memory(max_memory)
+                return
+
+            else:
+                argumentIsNotIntError()
+                return
+    else:
+        argumentNumberError("config")
+        return
+
+    
 
 
 

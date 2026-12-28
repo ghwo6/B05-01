@@ -2,7 +2,7 @@
 from sys import stdin,stdout
 import signal
 
-import service
+from . import service
 
 # readline을 사용하면 input() 을 쓸떄 전에 입력한 명령어를 빠르게 입력할 수 있다고 함
 # import readline

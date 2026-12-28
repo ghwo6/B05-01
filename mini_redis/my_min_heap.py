@@ -1,8 +1,10 @@
 # 일단 알고있는 지식으로 짜보도로 함
-
+from time import monotonic
 class TreeNode:
-    def __init__(self,data):
+    def __init__(self,data,expire_time:float):
         self.data = data
+        # self.expire_at = monotonic() + float(expire_time_from_now)
+        self.expire_at = expire_time
         self.left : TreeNode | None = None
         self.right : TreeNode | None = None
         self.parent : TreeNode | None= None
@@ -10,108 +12,110 @@ class TreeNode:
 class BinaryTree:
     def __init__(self):
         self._root = None
-        self.size = 0
+        self._size = 0
 
-    def push(self,data):
-        push_node = TreeNode(data)
+    def push(self,data,expire_t):
+        push_node = TreeNode(data,expire_t)
         if self._root is None:
             self._root = push_node
-            self.size =1
+            self._size =1
             return True
         
         cur : TreeNode = self._root
 
-        for i in find_route(self.size):
+        for i in find_route(self._size):
             if i % 2==1:
                 cur = cur.left
             else:
                 cur = cur.right
 
         # % 2 했을때 1이면 왼쪽
-        if self.size % 2 == 1:
+        if self._size % 2 == 1:
             cur.left = push_node
         else:
             cur.right = push_node
 
         push_node.parent = cur
-        self.size +=1
+        self._size +=1
         self._heapify_up(push_node)
         return True
-
-    def delete(self,data):
-        # 노드가 하나도 없으면
-        if not self._root:
-            return False
+    
+    # delete 안쓰기로함
+    # def delete(self,key):
+    #     # 노드가 하나도 없으면
+    #     if not self._root:
+    #         return False
         
-        delete_node = search(data,self._root)
+    #     delete_node = search(key,self._root)
 
-        # delete_node를 찾지 못했을떄
-        if not delete_node:
-            return False
+    #     # delete_node를 찾지 못했을떄
+    #     if not delete_node:
+    #         return False
         
-        # 후계자 노드를 찾는다. (마지막 노드)
-        successor_node = self.find_last_node()
+    #     # 후계자 노드를 찾는다. (마지막 노드)
+    #     successor_node = self.find_last_node()
 
-        # 삭제할 노드가 마지막 노드라면
-        if delete_node == successor_node:
-            # 부모가 있다면
-            if delete_node.parent:
-                # 왼쪽에 붙은 자식이면
-                if delete_node.parent.left == delete_node:
-                    delete_node.parent.left = None
-                # 오른쪽에 붙은 자식이면    
-                if delete_node.parent.right == delete_node:
-                    delete_node.parent.right = None
-            # delete_node가 마지막 노드이고 self._root 이면
-            else:
-                self._root = None
+    #     # 삭제할 노드가 마지막 노드라면
+    #     if delete_node == successor_node:
+    #         # 부모가 있다면
+    #         if delete_node.parent:
+    #             # 왼쪽에 붙은 자식이면
+    #             if delete_node.parent.left == delete_node:
+    #                 delete_node.parent.left = None
+    #             # 오른쪽에 붙은 자식이면    
+    #             if delete_node.parent.right == delete_node:
+    #                 delete_node.parent.right = None
+    #         # delete_node가 마지막 노드이고 self._root 이면
+    #         else:
+    #             self._root = None
 
-            # 부모가 있든 없든
-            delete_node.parent = None
+    #         # 부모가 있든 없든
+    #         delete_node.parent = None
 
-        # 삭제할 노드가 마지막 노드가 아니면
-        else:
-            # 부모가 있었으면
-            if successor_node.parent:
-                if successor_node.parent.left == successor_node:
-                    successor_node.parent.left = None
-                else:
-                    successor_node.parent.right = None
+    #     # 삭제할 노드가 마지막 노드가 아니면
+    #     else:
+    #         # 부모가 있었으면
+    #         if successor_node.parent:
+    #             if successor_node.parent.left == successor_node:
+    #                 successor_node.parent.left = None
+    #             else:
+    #                 successor_node.parent.right = None
 
-            if delete_node.parent:
-                if delete_node.parent.left == delete_node:
-                    delete_node.parent.left = successor_node
-                else:
-                    delete_node.parent.right = successor_node
+    #         if delete_node.parent:
+    #             if delete_node.parent.left == delete_node:
+    #                 delete_node.parent.left = successor_node
+    #             else:
+    #                 delete_node.parent.right = successor_node
 
-                successor_node.parent = delete_node.parent
-                delete_node.parent = None
+    #             successor_node.parent = delete_node.parent
+    #             delete_node.parent = None
                 
-            # delete_node가 self._root이면
-            else:
-                self._root = successor_node
-                successor_node.parent = None
+    #         # delete_node가 self._root이면
+    #         else:
+    #             self._root = successor_node
+    #             successor_node.parent = None
 
-            if delete_node.left:
-                delete_node.left.parent = successor_node
-                successor_node.left = delete_node.left
-                delete_node.left = None
+    #         if delete_node.left:
+    #             delete_node.left.parent = successor_node
+    #             successor_node.left = delete_node.left
+    #             delete_node.left = None
             
-            if delete_node.right:
-                delete_node.right.parent = successor_node
-                successor_node.right = delete_node.right
-                delete_node.right = None
+    #         if delete_node.right:
+    #             delete_node.right.parent = successor_node
+    #             successor_node.right = delete_node.right
+    #             delete_node.right = None
 
-            if successor_node.parent and successor_node.data < successor_node.parent.data:
-                self._heapify_up(successor_node)
-            else:
-                self._heapify_down(successor_node)
+    #         if successor_node.parent and successor_node.expire_at < successor_node.parent.expire_at:
+    #             self._heapify_up(successor_node)
+    #         else:
+    #             self._heapify_down(successor_node)
 
             
-        self.size -=1
+    #     self._size -=1
 
-        return True
-
+    #     return True
+    
+    # expire time 적용
     # changed by box_change
     def _heapify_up(self,node:TreeNode):
 
@@ -119,7 +123,7 @@ class BinaryTree:
         parent_node :TreeNode= None
         grand_parent_node:TreeNode = None
 
-        while cur.parent and cur.data < cur.parent.data:
+        while cur.parent and cur.expire_at < cur.parent.expire_at:
 
             parent_node = cur.parent
 
@@ -174,13 +178,13 @@ class BinaryTree:
         if self._root != node:
             parent_node = node.parent
 
-        if node.left and node.left.data < node.data:
+        if node.left and node.left.expire_at < node.expire_at:
 
             # 양쪽 다 후보 일떄
-            if node.right and node.right.data < node.data:
+            if node.right and node.right.expire_at < node.expire_at:
 
                 # successor_node정의함 , 노드와의 관계도 정리함
-                if node.left.data < node.right.data:
+                if node.left.expire_at < node.right.expire_at:
                     successor_node = node.left
                 
                     node.left,successor_node.left = successor_node.left,node
@@ -228,7 +232,7 @@ class BinaryTree:
                 else:
                     parent_node.right = successor_node
             return self._heapify_down(node)
-        elif node.right and node.right.data < node.data:
+        elif node.right and node.right.expire_at < node.expire_at:
             successor_node = node.right
 
             successor_node.right,node.right = node,successor_node.right
@@ -254,19 +258,19 @@ class BinaryTree:
         
     def find_last_node(self):
 
-        if self.size ==0:
+        if self._size ==0:
             raise IndexError("아무노드도 들어있지 않습니다.")
-        elif self.size==1:
+        elif self._size==1:
             return self._root
 
         node = self._root
-        for i in find_route(self.size-1):
+        for i in find_route(self._size-1):
             if i % 2 == 1:
                 node = node.left
             else:
                 node = node.right
 
-        if (self.size-1)%2 == 1:
+        if (self._size-1)%2 == 1:
             node = node.left
         else:
             node = node.right
@@ -276,19 +280,20 @@ class BinaryTree:
     def peek(self):
         if self._root is None:
             return None
-        return self._root.data
+        return (self._root.expire_at,self._root.data)
+    
     def pop(self):
-        if self.size ==0:
+        if self._size ==0:
             raise IndexError()
         popped_node = self._root
 
-        if self.size ==1:
+        if self._size ==1:
             self._root = None
-            self.size =0
+            self._size =0
 
-            return popped_node.data
+            return (popped_node.expire_at,popped_node.data)
 
-        idx = self.size - 1
+        idx = self._size - 1
         cur = popped_node
 
         # 부모까지 감
@@ -323,10 +328,11 @@ class BinaryTree:
 
         popped_node.right = None
         popped_node.left = None
-        self.size -=1
+        self._size -=1
         self._heapify_down(successor_node)
-        return popped_node.data
- 
+        return (popped_node.expire_at,popped_node.data)
+    def size(self):
+        return self._size
 # change by_node.data
 # def heapify_up(node:TreeNode):
 
@@ -337,20 +343,20 @@ class BinaryTree:
 #         cur = cur.parent
     
     
-def find_route(size):
+def find_route(_size):
     # AI가 이러면 for i in find_route(): 에서 오류가 발생할수 있다고함
-    # if size <0:
+    # if _size <0:
     #     return 
-    # if size ==0:
+    # if _size ==0:
     #     return
-    if size < 0:
-        raise ValueError("size must be >= 0")
+    if _size < 0:
+        raise ValueError("_size must be >= 0")
     # 에러나도 무시하기로 함 (잘 방어 하자(?))
-    if size==0:
+    if _size==0:
         return None
     
     search_idx_list = []
-    find_idx = size
+    find_idx = _size
 
     # (10) -> 4, 1
     while find_idx not in [1,2]:
@@ -359,15 +365,11 @@ def find_route(size):
     return search_idx_list[::-1]
 
 
-def search(data,node:TreeNode):
-    if node is None:
-        return None
-    if node.data == data:
-        return node
-    if node.data < data:
-        return search(data,node.left) or search(data,node.right)
-    return None
-
-
-if __name__ =="__main__":
-    pass
+# def search(data,node:TreeNode):
+#     if node is None:
+#         return None
+#     if node.data == data:
+#         return node
+#     if node.data < data:
+#         return search(data,node.left) or search(data,node.right)
+#     return None

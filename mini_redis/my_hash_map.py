@@ -1,6 +1,6 @@
-from my_dll import DoubleLinkedList,Node
+from .my_dll import DoubleLinkedList,Node
 
-class hashmap:
+class HashMap:
     def __init__(self):
         self.capacity = 8
         # self.buckets : list[DoubleLinkedList] = [DoubleLinkedList()] * self.capacity
@@ -9,7 +9,7 @@ class hashmap:
         self.size = 0
 
     def _hash(self,key:str):
-        print(f"원본 데이터 = {key}")
+        # print(f"원본 데이터 = {key}")
         S :int= 0
         for idx , byte in enumerate(key.encode()):
 
@@ -31,3 +31,64 @@ class hashmap:
             # print(f"idx = {idx} , byte = {byte}, type(byte) = {type(byte)}")
 
         return S % self.capacity
+    
+    def put(self,key:str,value:str):
+
+        index = self._hash(key)
+        bucket = self.buckets[index]
+
+        node : Node = bucket.search(key)
+        if node:
+            bucket.move_to_front(node)
+            node.set(key,value)
+            return
+        else:
+            bucket.insert_front(key,value)
+            self.size +=1
+            return
+    def get(self,key:str) -> str | None:
+        """찾으려는 key에 대한 value값을 반환한다."""
+
+        index = self._hash(key)
+        bucket :DoubleLinkedList= self.buckets[index]
+
+        node : Node = bucket.search(key)
+        if node:
+            # 노드는 tuple로 key, value
+            return node.get()
+        else:
+            return None
+    def remove(self,key)->bool:
+        if self.size ==0:
+            return False
+        
+        index = self._hash(key)
+        bucket :DoubleLinkedList= self.buckets[index]
+
+        success:bool = bucket.delete(key)
+        if success:
+            self.size -=1
+            return True
+        else:
+            return False
+        # 성공과 실패에 대해 어떻게 출력해야하는지 모름
+
+    def contains(self,key)->bool:
+        index = self._hash(key)
+        bucket : DoubleLinkedList = self.buckets[index]
+        if bucket.search(key):
+            return True
+        else:
+            return False
+    def size(self):
+        return self.size
+    def keys(self)-> list[str]:
+        if self.size ==0:
+            return []
+        key_list = []
+        for b in self.buckets:
+            cur :Node= b.head
+            while cur != None:
+                key_list.append(cur.data[0])
+                cur = cur.next
+        return key_list

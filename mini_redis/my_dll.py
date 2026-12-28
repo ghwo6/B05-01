@@ -43,7 +43,7 @@ class DoubleLinkedList:
             self.head = insert_node
             self.tail = insert_node 
             self.size =1
-            return
+            return insert_node
         else:
             prev_head_node = self.head
 
@@ -52,18 +52,18 @@ class DoubleLinkedList:
             prev_head_node.prev = insert_node
             insert_node.next = prev_head_node
             self.size +=1
-            return
+            return insert_node
 
             
             
     def insert_back(self,key,value):
         """버킷의 DLL의 마지막에 (key,value)로 저장합니다."""
-        insert_node = Node((key,value))
+        insert_node = Node(key,value)
         if not self.tail:
             self.head = insert_node
             self.tail = insert_node
             self.size = 1
-            return
+            return insert_node
         else:
             prev_tail_node = self.tail
 
@@ -71,7 +71,7 @@ class DoubleLinkedList:
             insert_node.prev = prev_tail_node
             self.tail = insert_node
             self.size +=1
-            return
+            return insert_node
 
 
     def remove_front(self):
@@ -113,7 +113,7 @@ class DoubleLinkedList:
             self.tail=remove_node.prev
             remove_node.prev.next = None
             self.size -=1
-            return remove_node.data
+            return remove_node
         
     def move_to_front(self,node:Node):
         if self.size ==0:
@@ -245,3 +245,7 @@ class DoubleLinkedList:
             yield cur.data
             cur = cur.next
 
+    def remove_node(self,node:Node):
+        if len(node.data) == 0:
+            return
+        return self.delete(node.data[0])
