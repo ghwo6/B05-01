@@ -1,6 +1,7 @@
 # 일단 알고있는 지식으로 짜보도로 함
 from time import monotonic
 class TreeNode:
+    """최소 힙(완전 이진 트리)을 구성하는 노드 (키 data와 만료 시각 expire_at 보관)."""
     def __init__(self,data,expire_time:float):
         self.data = data
         self.expire_at = expire_time
@@ -9,11 +10,13 @@ class TreeNode:
         self.parent : TreeNode | None= None
 
 class BinaryTree:
+    """TTL 만료 시각(expire_at)이 가장 빠른 키를 루트에 유지하는 포인터 기반 최소 힙(Min-Heap)."""
     def __init__(self):
         self._root = None
         self._size = 0
 
     def push(self,data,expire_t):
+        """완전 이진 트리의 마지막 위치에 새 노드를 추가하고 _heapify_up으로 정렬한다. (시간 복잡도: O(log N))"""
         push_node = TreeNode(data,expire_t)
         if self._root is None:
             self._root = push_node
@@ -117,6 +120,7 @@ class BinaryTree:
     # expire time 적용
     # changed by box_change
     def _heapify_up(self,node:TreeNode):
+        """부모 노드보다 expire_at이 작으면 위로 교환하며 최소 힙 불변성을 복구한다. (시간 복잡도: O(log N))"""
 
         cur = node
         parent_node :TreeNode= None
@@ -173,6 +177,7 @@ class BinaryTree:
             # cur = cur.parent
        
     def _heapify_down(self,node:TreeNode):
+        """두 자식 중 더 작은 expire_at을 가진 자식과 아래로 교환하며 최소 힙 불변성을 복구한다. (시간 복잡도: O(log N))"""
         parent_node = None
         if self._root != node:
             parent_node = node.parent
@@ -277,11 +282,13 @@ class BinaryTree:
         return node
         
     def peek(self):
+        """가장 빨리 만료되는 루트 항목 (expire_at, key)를 제거 없이 조회한다. (시간 복잡도: O(1))"""
         if self._root is None:
             return None
         return (self._root.expire_at,self._root.data)
     
     def pop(self):
+        """가장 빨리 만료되는 루트 항목을 제거해 반환하고 _heapify_down으로 재정렬한다. (시간 복잡도: O(log N))"""
         if self._size ==0:
             raise IndexError()
         popped_node = self._root
@@ -331,6 +338,7 @@ class BinaryTree:
         self._heapify_down(successor_node)
         return (popped_node.expire_at,popped_node.data)
     def size(self):
+        """현재 힙에 들어 있는 노드 개수를 반환한다. (시간 복잡도: O(1))"""
         return self._size
 # change by_node.data
 # def heapify_up(node:TreeNode):
@@ -340,7 +348,21 @@ class BinaryTree:
 
 #         cur.data , cur.parent.data = cur.parent.data , cur.data
 #         cur = cur.parent
-    
+    def find(self, key) -> TreeNode | None:
+        """힙 전체를 순회해 특정 key를 가진 노드를 반환한다. (시간 복잡도: O(N))"""
+        if self._root is None:
+            return None
+
+        stack = [self._root]
+        while stack:
+            cur = stack.pop()
+            if cur.data == key:
+                return cur
+            if cur.left:
+                stack.append(cur.left)
+            if cur.right:
+                stack.append(cur.right)
+        return None
     
 def find_route(_size):
     # AI가 이러면 for i in find_route(): 에서 오류가 발생할수 있다고함

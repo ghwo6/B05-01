@@ -30,14 +30,14 @@ def f_read(user_input=None):
 
     # user_input = shlex.split(stdin.readline().strip("\n"))
     if user_input == None:
-        stdout.write("MINI_REDIS > ")
+        stdout.write("mini-redis> ")
 
-        # sydout.flush()를 사용해야 'MINI_REDIS > '가 출력된 환경에서 입력을 받을수 있다.
+        # stdout.flush()를 사용해야 'mini-redis> '가 출력된 환경에서 입력을 받을수 있다.
         stdout.flush()
 
         user_input = stdin.readline()
 
-        print(f"user_input = {user_input}")
+        # print(f"user_input = {user_input}")
 
         if not user_input:
             print("\n","EOF감지됨")
@@ -95,3 +95,5 @@ def f_eval(u_input_list):
     elif func == "ttl":
         service.ttl(u_input_list)
 
+    else:
+        service.unknownCommandError(u_input_list[0])

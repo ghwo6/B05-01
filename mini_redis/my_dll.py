@@ -1,6 +1,7 @@
 
 
 class Node:
+    """이중 연결 리스트의 단일 노드 (prev, next 포인터와 (key, value) 데이터 보관)."""
     def __init__(self,data:tuple | None):
         self.data :tuple[str] = data
         self.next:Node | None = None
@@ -28,6 +29,7 @@ class Node:
 # move_to_front
 
 class DoubleLinkedList:
+    """해시맵 체이닝 버킷 및 O(1) LRU 순서 추적에 사용되는 이중 연결 리스트."""
     def __init__(self):
         self.head = None
         self.tail = None
@@ -35,7 +37,7 @@ class DoubleLinkedList:
 
 
     def insert_front(self,key,value):
-        """버킷의 DLL의 처음에 (key,value)로 저장합니다."""
+        """리스트 맨 앞(head)에 (key, value) 노드를 삽입하고 반환한다. (시간 복잡도: O(1))"""
         insert_node = Node((key,value))
 
         
@@ -57,7 +59,7 @@ class DoubleLinkedList:
             
             
     def insert_back(self,key,value):
-        """버킷의 DLL의 마지막에 (key,value)로 저장합니다."""
+        """리스트 맨 뒤(tail)에 (key, value) 노드를 삽입하고 반환한다. (시간 복잡도: O(1))"""
         insert_node = Node((key,value))
         if not self.tail:
             self.head = insert_node
@@ -75,6 +77,7 @@ class DoubleLinkedList:
 
 
     def remove_front(self):
+        """리스트 맨 앞(head) 노드를 제거하고 데이터를 반환한다. (시간 복잡도: O(1))"""
         if not self.head:
             raise IndexError("버킷이 비엇습니다.")
         else:
@@ -99,6 +102,7 @@ class DoubleLinkedList:
 
         
     def remove_back(self):
+        """리스트 맨 뒤(tail, 가장 오래된 LRU 항목) 노드를 제거하고 반환한다. (시간 복잡도: O(1))"""
         if not self.tail:
             raise IndexError("버킷이 비었습니다")
         else:
@@ -116,6 +120,7 @@ class DoubleLinkedList:
             return remove_node
         
     def move_to_front(self,node:Node):
+        """주어진 노드를 리스트 맨 앞(head, 최근 사용 위치)으로 이동시킨다. (시간 복잡도: O(1))"""
         if self.size ==0:
             raise IndexError("버킷이 텅 비어있음")
         elif self.size ==1:
@@ -145,6 +150,7 @@ class DoubleLinkedList:
         return
 
     def search(self,key):
+        """리스트를 순회하며 key가 일치하는 노드를 탐색해 반환한다. (시간 복잡도: O(K), K=버킷 길이)"""
         if self.head is None:
             return
         cur = self.head
@@ -157,6 +163,7 @@ class DoubleLinkedList:
         else:
             return
     def delete(self,key):
+        """key가 일치하는 노드를 찾아 리스트에서 제거한다. (시간 복잡도: O(K), K=버킷 길이)"""
         delete_node = self.search(key)
         if not delete_node:
             return False
@@ -246,6 +253,41 @@ class DoubleLinkedList:
             cur = cur.next
 
     def remove_node(self,node:Node):
-        if len(node.data) == 0:
-            return
-        return self.delete(node.data[0])
+        """노드 참조를 직접 받아 탐색 없이 즉시 리스트에서 제거한다. (시간 복잡도: O(1))"""
+        if node is None or self.size == 0:
+            return False
+        elif self.size ==1 :
+            self.head = None
+            self.tail = None
+            node.prev = None
+            node.next = None
+            self.size = 0
+            
+            return True
+        
+
+        prev_node = node.prev
+        next_node = node.next
+
+        if prev_node:
+            prev_node.next = next_node
+        else:
+            self.head = next_node
+            if next_node:
+                next_node.prev = None
+
+        if next_node:
+            next_node.prev = prev_node
+        else:
+            self.tail = prev_node
+            if prev_node:
+                prev_node.next = None
+
+        node.next = None
+        node.prev = None
+
+        node.data = None
+
+        self.size -=1
+
+        return True
